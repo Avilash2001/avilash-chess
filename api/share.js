@@ -1,0 +1,11 @@
+// What a chat app sees when somebody pastes a puzzle or a position. People never come here: vercel.json only sends link preview robots.
+import { position, puzzle, SITE } from './_position.js';
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+export default async function handler(req, res) {
+  const q = req.query, solve = q.page === 'puzzle', p = solve ? await puzzle(q.id, q.r) : position(q.fen), who = p && (p.turn === 'w' ? 'White' : 'Black');
+  const url = SITE + (solve ? `/puzzles/train?id=${encodeURIComponent(q.id ?? '')}&r=${encodeURIComponent(q.r ?? '')}` : `/analysis?fen=${encodeURIComponent(q.fen ?? '')}`);
+  const title = solve ? (p ? `Can you solve this? ${who} to move` : 'Can you solve this chess puzzle?') : p ? `What would you play? ${who} to move` : 'Free chess analysis board with Stockfish', about = solve ? `${p ? `A chess puzzle rated ${p.rating}. ` : ''}Open it and play the best move. No account, no daily limit.` : 'Open this position on a free analysis board with Stockfish 19. No account needed.';
+  const img = p ? `${SITE}/api/card?kind=${solve ? 'puzzle' : 'position'}&fen=${encodeURIComponent(p.fen)}` : `${SITE}/og/${solve ? 'puzzles-train' : 'analysis'}.png`;
+  res.setHeader('Content-Type', 'text/html; charset=utf-8'); res.setHeader('Cache-Control', 'public, s-maxage=86400'); res.setHeader('Vary', 'User-Agent');
+  res.end(`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${esc(title)} | Kingside</title><meta name="description" content="${esc(about)}"><meta name="robots" content="noindex"><meta property="og:site_name" content="Kingside"><meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(about)}"><meta property="og:url" content="${esc(url)}"><meta property="og:image" content="${esc(img)}"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${esc(p ? `A chess position with ${who} to move` : 'Kingside')}"><meta name="twitter:card" content="summary_large_image"></head><body><h1>${esc(title)}</h1><p>${esc(about)}</p><p><a href="${SITE}/">Kingside</a></p></body></html>`);
+}

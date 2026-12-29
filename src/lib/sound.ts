@@ -1,10 +1,11 @@
 import { get } from './store';
 import { KIT, RATE, render } from './synth';
+import { omen } from './omen';
 let ctx: AudioContext | null = null; const cache = new Map<string, AudioBuffer>(); let dropped = 0;
 function buffer(name: string, x: number): AudioBuffer { const pack = get().settings.pack, step = Math.round(x * 9), k = `${pack}:${name}:${step}`; let b = cache.get(k); if (!b) { const d = render(name, pack, step / 9); b = ctx!.createBuffer(1, d.length, RATE); b.getChannelData(0).set(d); cache.set(k, b); } return b; }
 /** Plays a named effect. A little random pitch and level keeps repeated moves from sounding like a machine. */
 export function play(name: string, x = 0, opts: { human?: boolean; force?: boolean } = {}) {
-  const s = get().settings; if ((!s.sound && !opts.force) || !KIT[name]) return;
+  if (!opts.force) omen(name); const s = get().settings; if ((!s.sound && !opts.force) || !KIT[name]) return;
   try { ctx ??= new AudioContext(); const go = () => { const n = ctx!.createBufferSource(), g = ctx!.createGain(); n.buffer = buffer(name, x); if (opts.human) n.playbackRate.value = 0.965 + Math.random() * 0.07; g.gain.value = s.volume * (opts.human ? 0.9 + Math.random() * 0.1 : 1); n.connect(g).connect(ctx!.destination); n.start(); }; if (ctx.state === 'suspended') { const t = performance.now(); void ctx.resume().then(() => { if (performance.now() - t < 400) go(); }, () => {}); } else go(); } catch { /* audio unavailable */ }
 }
 /** The board calls this when a piece is let go by hand: it has already travelled, so it lands without a slide. */

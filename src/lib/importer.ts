@@ -20,7 +20,7 @@ export async function fromChessCom(user: string, max: number): Promise<Game[]> {
 }
 export async function fromLichess(user: string, max: number): Promise<Game[]> { const r = await ok(await fetch(`https://lichess.org/api/games/user/${encodeURIComponent(user.trim())}?max=${max}&clocks=true&perfType=ultraBullet,bullet,blitz,rapid,classical,correspondence`, { headers: { Accept: 'application/x-chess-pgn' } }), user); return splitPgn(await r.text()).map(p => fromPgn(p, user, 'lichess')).filter((g): g is Game => !!g); }
 export function toPgn(g: Game): string {
-  const d = new Date(g.date), h: Record<string, string> = { Event: 'Open File', Site: g.ref ?? 'Open File', Date: `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`, White: g.white, Black: g.black, Result: g.result };
+  const d = new Date(g.date), h: Record<string, string> = { Event: 'Kingside', Site: g.ref ?? 'Kingside', Date: `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`, White: g.white, Black: g.black, Result: g.result };
   if (g.we) h.WhiteElo = String(g.we); if (g.be) h.BlackElo = String(g.be); if (g.eco) h.ECO = g.eco; if (g.opening) h.Opening = g.opening; if (g.variant && g.variant !== 'standard') h.Variant = g.variant; if (g.fen) { h.SetUp = '1'; h.FEN = g.fen; }
   const p = (g.fen ?? 'x w - - 0 1').split(' '); let n = +p[5] || 1, w = p[1] === 'w', b = ''; g.sans.forEach((s, i) => { b += w ? `${n}. ${s} ` : `${i ? '' : n + '... '}${s} `; if (!w) n++; w = !w; });
   return Object.entries(h).map(([k, v]) => `[${k} "${v.replace(/"/g, "'")}"]`).join('\n') + `\n\n${b}${g.result}\n`;

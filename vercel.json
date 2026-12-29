@@ -1,1 +1,80 @@
-{ "framework": "vite", "rewrites": [{ "source": "/((?!assets/|engine/|data/|pieces/|icon.svg|manifest.webmanifest).*)", "destination": "/index.html" }], "headers": [{ "source": "/(engine|pieces|data)/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }] }] }
+{
+  "framework": "vite",
+  "trailingSlash": false,
+  "rewrites": [
+    {
+      "source": "/analysis",
+      "has": [
+        {
+          "type": "query",
+          "key": "fen"
+        },
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(facebookexternalhit|Facebot|Twitterbot|Slackbot|Discordbot|WhatsApp|TelegramBot|LinkedInBot|Pinterestbot|redditbot|SkypeUriPreview|Embedly|Iframely|Mastodon|Bluesky|Applebot).*"
+        }
+      ],
+      "destination": "/api/share?page=analysis"
+    },
+    {
+      "source": "/puzzles/train",
+      "has": [
+        {
+          "type": "query",
+          "key": "id"
+        },
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(facebookexternalhit|Facebot|Twitterbot|Slackbot|Discordbot|WhatsApp|TelegramBot|LinkedInBot|Pinterestbot|redditbot|SkypeUriPreview|Embedly|Iframely|Mastodon|Bluesky|Applebot).*"
+        }
+      ],
+      "destination": "/api/share?page=puzzle"
+    },
+    {
+      "source": "/analysis",
+      "destination": "/_pages/analysis.html"
+    },
+    {
+      "source": "/puzzles/train",
+      "destination": "/_pages/train.html"
+    },
+    {
+      "source": "/friend/:code",
+      "destination": "/_pages/friend.html"
+    },
+    {
+      "source": "/puzzles/battle/:code",
+      "destination": "/_pages/battle.html"
+    },
+    {
+      "source": "/review/:id",
+      "destination": "/_pages/review.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(engine|pieces|data|og)/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
+      ]
+    }
+  ]
+}

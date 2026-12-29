@@ -11,13 +11,29 @@ export const QUOTES: readonly [string, string][] = [
   ['My rating is low, but my principles are high.', 'Me, defensively'],
   ['Hints are free here. Using them well is still extra work.', 'Me, wisely'],
   ['Pawns cannot go backwards. Neither can my subscription, because I do not have one.', 'Me, obviously'],
+  ['Gold, Platinum, Diamond. I came to play chess, not to go mining.', 'Me, on Chess.com’s membership page'],
+  ['Paying to find out how badly I played felt like being charged for the insult.', 'Me, before building game review'],
+  ['Chess.com has bots you pay to meet. Mine are desperate for company.', 'Me, about my sixteen friends'],
+  ['On Chess.com, unlimited puzzles are a membership perk. Here they are a Tuesday.', 'Me, on a Tuesday'],
+  ['I have nothing against Chess.com. My wallet does.', 'Me, diplomatically'],
+  ['Behind every great blunder is a pop-up offering to explain it for a monthly fee.', 'Me, closing the pop-up'],
+  ['They put the lesson behind a wall. I brought a rook.', 'Me, dramatically'],
 ];
+/** Lines for places where another site would show a price. Each one is about something Chess.com really does sell. */
+export const TOLL = {
+  puzzle: ['This is usually where a pop-up asks for your card.', 'On Chess.com, you might be out of free ones by now.', 'You may have noticed that nothing has locked. That is the feature.', 'Next one is free. So is the one after that. I could go on. So can you.', 'No crown icon appeared. Take your time.'],
+  review: ['On Chess.com, unlimited reviews come with a membership. Here they come with judgement.', 'That would have been somebody’s free review for the day. Have another.', 'Full review, every move, no padlock. The pain is included.', 'Your blunders have been analysed at no extra charge.'],
+} as const;
 export const PREMIUM = [
   ['There is no premium', 'You already have everything. That was the whole point of building this.'],
   ['Still no premium', 'I appreciate the enthusiasm. Please put the card away.'],
   ['Okay, fine. You are premium now', 'Congratulations. Absolutely nothing has changed.'],
   ['You are double premium', 'The benefits include this message, and a mild sense of superiority.'],
   ['Please go and play chess', 'You could have solved three puzzles in the time you spent on this button.'],
+  ['Fine. Choose your plan', 'Gold is free. Platinum is free. Diamond is also free. They are all the same plan. There is no plan.'],
+  ['Your card was declined', 'By me, on principle. Keep it. Buy a sandwich.'],
+  ['Limited time offer', 'Everything is free until the sun burns out. Hurry.'],
+  ['You must be from Chess.com', 'It is all right. You are safe here. Nothing is locked. You can stop looking for the padlock.'],
 ] as const;
 export const REVIEWING = ['Counting your blunders…', 'Asking the engine to be gentle…', 'The engine declined to be gentle…', 'Checking whether that sacrifice was on purpose…', 'Finding the exact moment it went wrong…', 'Replaying the bit you would rather skip…', 'Preparing the speech about hanging pieces…'];
 export const RIGHT = ['Clean.', 'Look at you.', 'Too easy, apparently.', 'The engine nods slowly.', 'Somebody has been practising.', 'Yes. That one.', 'Ruthless.', 'I would have clapped, but I am a website.'];

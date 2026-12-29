@@ -1,25 +1,31 @@
 import { useSyncExternalStore } from 'react';
 import type { Review } from './review';
-export interface Settings { name: string; appearance: 'dark' | 'light'; board: string; pieces: string; sound: boolean; volume: number; anim: number; dests: boolean; coords: boolean; premove: boolean; autoQueen: boolean; voice: boolean; pack: 'wood' | 'marble' | 'arcade'; haptics: boolean; sass: boolean; confirmResign: boolean; depth: number; goal: number; goalDate: string; chesscom: string; lichess: string }
+export interface Settings { name: string; appearance: 'dark' | 'light'; board: string; pieces: string; sound: boolean; volume: number; anim: number; magic: boolean; dests: boolean; coords: boolean; premove: boolean; autoQueen: boolean; voice: boolean; pack: 'wood' | 'marble' | 'arcade'; haptics: boolean; sass: boolean; confirmResign: boolean; depth: number; goal: number; goalDate: string; chesscom: string; lichess: string }
 export type Pool = 'bullet' | 'blitz' | 'rapid' | 'classical' | 'variant' | 'puzzle';
 export interface RatingState { r: number; n: number; hist: [number, number][] }
 export interface Game { id: string; date: number; mode: 'bot' | 'coach' | 'friend' | 'variant' | 'import' | 'analysis'; white: string; black: string; we?: number; be?: number; me: 'w' | 'b' | null; result: '1-0' | '0-1' | '1/2-1/2' | '*'; end: string; tc: string; sans: string[]; clocks?: number[]; fen?: string; variant?: string; source?: string; ref?: string; eco?: string; opening?: string; review?: Review; delta?: number; starred?: boolean }
 export interface SRS { due: number; ivl: number; ease: number; lapses: number }
 export interface Mistake { id: string; fen: string; best: string; pv: string[]; played: string; text: string; game: string; srs: SRS }
-export interface State { settings: Settings; ratings: Record<Pool, RatingState>; seen: string[]; themes: Record<string, [number, number]>; streakBest: number; rush: Record<string, number>; solved: number; failed: number; daily: Record<string, boolean>; lessons: Record<string, number>; drills: Record<string, number>; vision: Record<string, number>; solo: number; bots: Record<string, [number, number, number]>; days: Record<string, number>; reps: Record<string, SRS>; myLines: { id: string; name: string; side: 'w' | 'b'; sans: string[] }[]; mistakes: Mistake[]; badges: Record<string, number>; guess: Record<string, number> }
+export interface State { settings: Settings; ratings: Record<Pool, RatingState>; seen: string[]; themes: Record<string, [number, number]>; streakBest: number; rush: Record<string, number>; solved: number; failed: number; daily: Record<string, boolean>; lessons: Record<string, number>; drills: Record<string, number>; vision: Record<string, number>; solo: number; bots: Record<string, [number, number, number]>; days: Record<string, number>; reps: Record<string, SRS>; myLines: { id: string; name: string; side: 'w' | 'b'; sans: string[] }[]; mistakes: Mistake[]; badges: Record<string, number>; guess: Record<string, number>; notation: Record<string, number>; v?: number }
 const R = (): RatingState => ({ r: 800, n: 0, hist: [] });
 export const DEFAULTS: State = {
-  settings: { name: 'Avilash', appearance: 'dark', board: 'slate', pieces: 'cburnett', sound: true, volume: 0.6, anim: 180, dests: true, coords: true, premove: true, autoQueen: false, voice: false, pack: 'wood', haptics: true, sass: true, confirmResign: true, depth: 14, goal: 1500, goalDate: '2027-12-31', chesscom: '', lichess: '' },
-  ratings: { bullet: R(), blitz: R(), rapid: R(), classical: R(), variant: R(), puzzle: R() }, seen: [], themes: {}, streakBest: 0, rush: {}, solved: 0, failed: 0, daily: {}, lessons: {}, drills: {}, vision: {}, solo: 0, bots: {}, days: {}, reps: {}, myLines: [], mistakes: [], badges: {}, guess: {},
+  settings: { name: '', appearance: 'dark', board: 'sleeve', pieces: 'statue', sound: true, volume: 0.6, anim: 180, magic: true, dests: true, coords: true, premove: true, autoQueen: false, voice: false, pack: 'wood', haptics: true, sass: true, confirmResign: true, depth: 14, goal: 0, goalDate: '', chesscom: '', lichess: '' },
+  ratings: { bullet: R(), blitz: R(), rapid: R(), classical: R(), variant: R(), puzzle: R() }, seen: [], themes: {}, streakBest: 0, rush: {}, solved: 0, failed: 0, daily: {}, lessons: {}, drills: {}, vision: {}, solo: 0, bots: {}, days: {}, reps: {}, myLines: [], mistakes: [], badges: {}, guess: {}, notation: {}, v: 2,
 };
 const KEY = 'open-file-v1';
-// Someone arriving through an invite link is a visitor, not the owner of the site.
-if (!localStorage.getItem(KEY) && /^\/(friend|puzzles\/battle)\/\w/.test(location.pathname)) DEFAULTS.settings.name = 'Guest';
-function load(): State { try { const s = JSON.parse(localStorage.getItem(KEY) || '{}'); return { ...structuredClone(DEFAULTS), ...s, settings: { ...DEFAULTS.settings, ...s.settings }, ratings: { ...structuredClone(DEFAULTS.ratings), ...s.ratings } }; } catch { return structuredClone(DEFAULTS); } }
+// Storage keys keep the site's first name, so nobody's progress went missing when it became Kingside.
+/** Fills in anything an older copy lacks. Version 1 gave every visitor the maker's name and goal, so those go. Untouched looks move to the new ones. */
+export function repair(s: Partial<State>): State { const st = { ...DEFAULTS.settings, ...s.settings }; if (!s.v) { if (st.name === 'Avilash' || st.name === 'Guest') st.name = ''; if (st.goal === 1500 && st.goalDate === '2027-12-31') { st.goal = 0; st.goalDate = ''; } if (st.board === 'slate') st.board = 'sleeve'; if (st.pieces === 'cburnett') st.pieces = 'statue'; } return { ...structuredClone(DEFAULTS), ...s, v: 2, settings: st, ratings: { ...structuredClone(DEFAULTS.ratings), ...s.ratings } }; }
+function load(): State { try { return repair(JSON.parse(localStorage.getItem(KEY) || '{"v":2}')); } catch { return structuredClone(DEFAULTS); } }
 let state = load(); const subs = new Set<() => void>(); let timer = 0;
+/** Who to tell when the player, rather than the account, changes something. */
+interface Heard { state: () => void; games: (ids: string[]) => void; gone: (ids: string[]) => void } let heard: Heard | null = null;
+export const onLocalChange = (h: Heard) => { heard = h; };
 const flush = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { console.warn('Could not save progress: browser storage is full or blocked.'); } };
 export const get = () => state;
-export function update(f: (s: State) => Partial<State>) { state = { ...state, ...f(state) }; subs.forEach(s => s()); clearTimeout(timer); timer = window.setTimeout(flush, 150); }
+export function update(f: (s: State) => Partial<State>) { state = { ...state, ...f(state) }; subs.forEach(s => s()); clearTimeout(timer); timer = window.setTimeout(flush, 150); heard?.state(); }
+/** Takes the account's copy without reporting it back as a change. */
+export function replaceState(s: State) { state = s; subs.forEach(f => f()); flush(); }
 window.addEventListener('pagehide', flush);
 export const useStore = <T,>(sel: (s: State) => T): T => useSyncExternalStore(cb => { subs.add(cb); return () => { subs.delete(cb); }; }, () => sel(state));
 export const setSetting = (p: Partial<Settings>) => update(s => ({ settings: { ...s.settings, ...p } }));
@@ -40,9 +46,13 @@ export const gamesLoaded = db.then(d => new Promise<void>(res => { const done = 
 export const useGames = () => useSyncExternalStore(cb => { gsubs.add(cb); return () => { gsubs.delete(cb); }; }, () => games);
 export const useGamesReady = () => useSyncExternalStore(cb => { gsubs.add(cb); return () => { gsubs.delete(cb); }; }, () => ready);
 export const getGames = () => games;
-export async function saveGames(gs: Game[]) { const m = new Map(games.map(g => [g.id, g])); gs.forEach(g => m.set(g.id, g)); games = [...m.values()].sort((a, b) => b.date - a.date); ping(); const d = await db; if (d) { const t = d.transaction('games', 'readwrite').objectStore('games'); gs.forEach(g => t.put(g)); } }
-export async function deleteGame(id: string) { games = games.filter(g => g.id !== id); ping(); const d = await db; d?.transaction('games', 'readwrite').objectStore('games').delete(id); }
+const store = async (put: Game[], drop: string[]) => { const d = await db; if (!d) return; const t = d.transaction('games', 'readwrite').objectStore('games'); put.forEach(g => t.put(g)); drop.forEach(i => t.delete(i)); };
+export function applyGames(put: Game[], drop: string[]) { if (!put.length && !drop.length) return; const m = new Map(games.map(g => [g.id, g])); put.forEach(g => m.set(g.id, g)); drop.forEach(i => m.delete(i)); games = [...m.values()].sort((a, b) => b.date - a.date); ping(); void store(put, drop); }
+export async function saveGames(gs: Game[]) { applyGames(gs, []); heard?.games(gs.map(g => g.id)); }
+export async function deleteGame(id: string) { applyGames([], [id]); heard?.gone([id]); }
 export const uid = () => Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
-export const exportAll = async () => { await gamesLoaded; return JSON.stringify({ app: 'open-file', version: 1, state, games }); };
-export async function importAll(text: string) { const d = JSON.parse(text); if (d.app !== 'open-file' || !d.state) throw new Error('This is not an Open File backup.'); state = { ...structuredClone(DEFAULTS), ...d.state }; subs.forEach(s => s()); flush(); await saveGames(d.games ?? []); }
-export async function resetAll() { state = structuredClone(DEFAULTS); subs.forEach(s => s()); flush(); games = []; ping(); const d = await db; d?.transaction('games', 'readwrite').objectStore('games').clear(); }
+export const exportAll = async () => { await gamesLoaded; return JSON.stringify({ app: 'kingside', version: 2, state, games }); };
+export async function importAll(text: string) { const d = JSON.parse(text); if (!['kingside', 'open-file'].includes(d.app) || !d.state) throw new Error('This is not a Kingside backup.'); replaceState(repair(d.state)); heard?.state(); await saveGames(d.games ?? []); }
+export async function resetAll() { replaceState(structuredClone(DEFAULTS)); heard?.state(); const ids = games.map(g => g.id); applyGames([], ids); heard?.gone(ids); }
+/** Signing out: forget the player, keep how this device looks and sounds. */
+export async function clearLocal() { const { name: _n, goal: _g, goalDate: _d, chesscom: _c, lichess: _l, ...look } = state.settings, fresh = structuredClone(DEFAULTS); replaceState({ ...fresh, settings: { ...fresh.settings, ...look } }); localStorage.removeItem('of-active'); applyGames([], games.map(g => g.id)); }

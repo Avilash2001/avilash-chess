@@ -1,8 +1,10 @@
-# Open File (Avilash's Chess)
+# Kingside
 
-**Live at https://chess.avilash.org**
+**Live at [chess.avilash.org](https://chess.avilash.org)**
 
-A chess site for playing, training and learning, with nothing behind a paywall. No accounts, no server, no daily limits. Everything runs in the browser.
+[![Kingside: chess, with nothing locked](public/og/home.png)](https://chess.avilash.org)
+
+A chess site for playing, training and learning, with nothing behind a paywall and no daily limits. Everything runs in the browser and works without an account. An optional account keeps progress safe and in step across devices.
 
 ## What is in it
 
@@ -11,6 +13,7 @@ A chess site for playing, training and learning, with nothing behind a paywall. 
 - **Friends**: send a link and play, with clocks, chat, takebacks, draw offers and rematches
 - **Variants**: Chess960, Crazyhouse, Three-check, King of the Hill, Atomic, Antichess, Horde, Fog of War (bot, friend or same device)
 - **Puzzles**: 36,889 rated puzzles, 40+ themes, daily puzzle, Rush, Battle by link, last piece standing, and a deck made from your own mistakes
+- **Notation school**: ten hands-on chapters that teach how to read moves like Nxe5+, a decoder, a cheat sheet and endless practice. Moves are also explained in words under every move list
 - **Learn**: 26 interactive lessons, 13 endgame drills, board vision, guess-the-move with classic games
 - **Openings**: explorer, 3,865 named openings, repertoire trainer with spaced repetition, your own saved lines
 - **Analysis**: Stockfish 19 with up to five lines, variations, notes, threats, board editor, PGN and FEN
@@ -19,6 +22,7 @@ A chess site for playing, training and learning, with nothing behind a paywall. 
 - **Insights and progress**: accuracy by phase, openings, time pressure, goal tracking, streaks, milestones
 
 - **Sound**: 29 original effects in three packs (wood, marble, arcade), all synthesised in the browser, with a soundboard in Settings
+- **Enchantment**: knights leap, captured pieces shatter, beaten kings fall, and a statue made of lines lives on every page. There is an off switch in Settings
 - **Attitude**: bots that talk back and a website with opinions. There is an off switch in Settings
 
 ## Run it
@@ -34,12 +38,21 @@ The Vercel project is connected to this repository, so every push to `main` goes
 
 ## Good to know
 
-- Progress is stored in the browser (localStorage and IndexedDB). Use Settings, Download backup to move devices.
+- Guests' progress is stored in the browser (localStorage and IndexedDB), and nothing contacts the account server until someone signs in. Storage keys still carry the site's first name, `open-file`, so nobody lost progress when it was renamed.
+- Accounts live in Supabase. `supabase/migrations` holds the whole schema, `src/lib/sync.ts` the syncing rules. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_KEY` to use another project; the key is the publishable one and is meant to be public.
+- "Confirm email" is off in Supabase, so sign-up is instant. Resetting a forgotten password by email needs an SMTP service connected first.
+- Free Supabase projects pause after about a week of low activity. The site keeps working and says it is waiting to save; restore the project from the Supabase dashboard.
 - Friend games connect the two browsers directly through [PeerJS](https://peerjs.com). Its free public broker makes the introduction, so there is no server to run. A few strict company or mobile networks block this kind of connection. Moves are checked by both browsers, but nothing stops a friend from using an engine.
 - Bot ratings are approximate.
 
+## Link previews and search
+
+`src/content/pages.ts` lists every address with its title, description and picture. The build writes each one its own HTML file, plus `sitemap.xml` and `robots.txt`. `npm run cards` draws the pictures with Chrome. Shared puzzles and positions get a picture of the actual board from `api/`, which only link preview robots are sent to.
+
 ## Checks
 
+    npm run check:sync      # account syncing between two devices and a bad connection
+    npm run check:notation  # every move in the notation school, and the plain-English translator
     npm run check:sounds    # level, length and distinctness of every sound effect
     npm run build           # types and production build
     npm run check:lessons   # every lesson solution against Stockfish
@@ -49,6 +62,12 @@ The Vercel project is connected to this repository, so every push to `main` goes
 
 `npm run data:puzzles` and `npm run data:openings` rebuild the data files from Lichess's open database.
 
+## Contributing
+
+If the site saved you a subscription, a star is a lovely way to say so. Reports, ideas and pull requests are all welcome: start with [CONTRIBUTING.md](CONTRIBUTING.md), or [open an issue](https://github.com/Avilash2001/avilash-chess/issues/new/choose). You can also [buy me a coffee](https://buymeacoffee.com/avilashghop). It unlocks nothing, because nothing is locked.
+
 ## Licences
 
-Stockfish is GPL-3.0 (licence in `public/engine/COPYING.txt`, source at https://github.com/nmrugg/stockfish.js). Puzzles, opening names and game statistics are Lichess open data (CC0). Piece sets: cburnett and merida (GPLv2+), chessnut (Apache 2.0), fantasy and celtic (MIT), rhosgfx (CC0). Not affiliated with Chess.com or Lichess.
+Kingside is free software under the [GPL-3.0](LICENSE), like the engine it ships with.
+
+Stockfish is GPL-3.0 (licence in `public/engine/COPYING.txt`, source at https://github.com/nmrugg/stockfish.js). Puzzles, opening names and game statistics are Lichess open data (CC0). Piece sets: statue (carved from celtic by `scripts/build-statues.mjs`, MIT), cburnett and merida (GPLv2+), chessnut (Apache 2.0), fantasy and celtic (MIT), rhosgfx (CC0). Not affiliated with Chess.com or Lichess.
