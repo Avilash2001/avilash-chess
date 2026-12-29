@@ -1,5 +1,7 @@
 # Open File (Avilash's Chess)
 
+**Live at https://avilash-chess.vercel.app**
+
 A chess site for playing, training and learning, with nothing behind a paywall. No accounts, no server, no daily limits. Everything runs in the browser.
 
 ## What is in it
@@ -26,9 +28,9 @@ A chess site for playing, training and learning, with nothing behind a paywall. 
 
 Then open http://localhost:5173.
 
-## Deploy to Vercel
+## Deploying
 
-It is a static Vite site and `vercel.json` is already set up. Import the repository in Vercel (or run `npx vercel --prod`), then add the subdomain under Project, Settings, Domains.
+The Vercel project is connected to this repository, so every push to `main` goes live on its own. Pushes to other branches get their own preview link. To add a domain, open the project in Vercel and go to Settings, Domains.
 
 ## Good to know
 
