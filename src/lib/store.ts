@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import type { Review } from './review';
+import { local } from './keep';
 import { forgetRooms } from './rooms';
 export interface Settings { name: string; appearance: 'dark' | 'light'; board: string; pieces: string; sound: boolean; volume: number; anim: number; magic: boolean; dests: boolean; coords: boolean; premove: boolean; autoQueen: boolean; voice: boolean; /** Start every game listening for spoken moves. */ voiceMoves: boolean; /** Has tried voice moves, or closed the tip about them. */ voiceSeen: boolean; accent: string; pack: 'wood' | 'marble' | 'arcade'; haptics: boolean; sass: boolean; confirmResign: boolean; depth: number; goal: number; goalDate: string; chesscom: string; lichess: string }
 export type Pool = 'bullet' | 'blitz' | 'rapid' | 'classical' | 'variant' | 'puzzle';
@@ -17,12 +18,12 @@ const KEY = 'open-file-v1';
 // Storage keys keep the site's first name, so nobody's progress went missing when it became Kingside.
 /** Fills in anything an older copy lacks. Version 1 gave every visitor the maker's name and goal, so those go. Untouched looks move to the new ones. */
 export function repair(s: Partial<State>): State { const st = { ...DEFAULTS.settings, ...s.settings }; if (!s.v) { if (st.name === 'Avilash' || st.name === 'Guest') st.name = ''; if (st.goal === 1500 && st.goalDate === '2027-12-31') { st.goal = 0; st.goalDate = ''; } if (st.board === 'slate') st.board = 'sleeve'; if (st.pieces === 'cburnett') st.pieces = 'statue'; } return { ...structuredClone(DEFAULTS), ...s, v: 2, settings: st, ratings: { ...structuredClone(DEFAULTS.ratings), ...s.ratings } }; }
-function load(): State { try { return repair(JSON.parse(localStorage.getItem(KEY) || '{"v":2}')); } catch { return structuredClone(DEFAULTS); } }
+function load(): State { try { return repair(JSON.parse(local.getItem(KEY) || '{"v":2}')); } catch { return structuredClone(DEFAULTS); } }
 let state = load(); const subs = new Set<() => void>(); let timer = 0;
 /** Who to tell when the player, rather than the account, changes something. */
 interface Heard { state: () => void; games: (ids: string[]) => void; gone: (ids: string[]) => void } let heard: Heard | null = null;
 export const onLocalChange = (h: Heard) => { heard = h; };
-const flush = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { console.warn('Could not save progress: browser storage is full or blocked.'); } };
+let warned = false; const flush = () => { if (!local.setItem(KEY, JSON.stringify(state)) && !warned) { warned = true; console.warn('Could not save progress: browser storage is full or blocked.'); } };
 export const get = () => state;
 export function update(f: (s: State) => Partial<State>) { state = { ...state, ...f(state) }; subs.forEach(s => s()); clearTimeout(timer); timer = window.setTimeout(flush, 150); heard?.state(); }
 /** Takes the account's copy without reporting it back as a change. */
@@ -56,4 +57,4 @@ export const exportAll = async () => { await gamesLoaded; return JSON.stringify(
 export async function importAll(text: string) { const d = JSON.parse(text); if (!['kingside', 'open-file'].includes(d.app) || !d.state) throw new Error('This is not a Kingside backup.'); replaceState(repair(d.state)); heard?.state(); await saveGames(d.games ?? []); }
 export async function resetAll() { forgetRooms(); replaceState(structuredClone(DEFAULTS)); heard?.state(); const ids = games.map(g => g.id); applyGames([], ids); heard?.gone(ids); }
 /** Signing out: forget the player, keep how this device looks and sounds. The microphone is the player's choice, so it goes too. */
-export async function clearLocal() { forgetRooms(); const { name: _n, goal: _g, goalDate: _d, chesscom: _c, lichess: _l, voiceMoves: _v, voiceSeen: _s, accent: _a, ...look } = state.settings, fresh = structuredClone(DEFAULTS); replaceState({ ...fresh, settings: { ...fresh.settings, ...look } }); localStorage.removeItem('of-active'); applyGames([], games.map(g => g.id)); }
+export async function clearLocal() { forgetRooms(); const { name: _n, goal: _g, goalDate: _d, chesscom: _c, lichess: _l, voiceMoves: _v, voiceSeen: _s, accent: _a, ...look } = state.settings, fresh = structuredClone(DEFAULTS); replaceState({ ...fresh, settings: { ...fresh.settings, ...look } }); local.removeItem('of-active'); applyGames([], games.map(g => g.id)); }

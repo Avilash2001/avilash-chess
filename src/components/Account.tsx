@@ -1,5 +1,6 @@
 import { useEffect, useId, useState } from 'react';
 import { changePassword, deleteAccount, enter, leave, useAccount } from '../lib/account';
+import { local } from '../lib/keep';
 import { NAME_MAX, tidy } from '../lib/name';
 import { setSetting, useStore } from '../lib/store';
 import { Icon, Modal, Seg, toast } from './ui'; import { track } from '../lib/stats';
@@ -19,11 +20,11 @@ function Form({ first, close }: { first: Kind; close: () => void }) {
     <form className="stack" noValidate onSubmit={e => { e.preventDefault(); if (!busy) void go(); }}><label className="f">Email<input type="email" name="email" autoComplete="email" inputMode="email" autoCapitalize="none" autoFocus value={email} onChange={e => setEmail(e.target.value)} aria-invalid={!!err} aria-describedby={err ? id : undefined} /></label><div className="f"><label htmlFor={id + 'p'}>Password</label><div className="reveal"><input id={id + 'p'} type={see ? 'text' : 'password'} name="password" autoComplete={up ? 'new-password' : 'current-password'} value={pass} onChange={e => setPass(e.target.value)} aria-invalid={!!err} aria-describedby={err ? id : id + 'n'} /><button type="button" onClick={() => setSee(!see)} aria-pressed={see}>{see ? 'Hide' : 'Show'}</button></div>{up && <span className="mute small" id={id + 'n'}>At least 8 characters. Keep it somewhere safe: it cannot be reset by email yet.</span>}</div>
       {err && <p className="err" role="alert" id={id}>{err}</p>}<div className="row"><button className="btn pri grow" disabled={busy}>{busy ? 'One moment…' : up ? 'Create account' : 'Sign in'}</button><button type="button" className="btn grow" onClick={close}>Not now</button></div></form></Modal>;
 }
-const LATER = 'kingside-later', WEEK = 6048e5; const later = () => Date.now() - +(localStorage.getItem(LATER) ?? 0) < WEEK;
+const LATER = 'kingside-later', WEEK = 6048e5; const later = () => Date.now() - +(local.getItem(LATER) ?? 0) < WEEK;
 /** Shown only where something was just earned. Saying "Not now" quiets it everywhere for a week. */
 export function SavePrompt({ what, plain }: { what: string; plain?: boolean }) {
   const { status } = useAccount(), [gone, setGone] = useState(later); if (status !== 'guest' || gone) return null;
-  return <aside className={`keep ${plain ? 'plain' : ''}`} aria-label="Save your progress"><p>{what} <span className="mute">Saved on this device only.</span></p><div className="row"><button className="btn sm" onClick={() => openAccount('up')}>Keep it with an account</button><button className="link" onClick={() => { localStorage.setItem(LATER, String(Date.now())); setGone(true); }}>Not now</button></div></aside>;
+  return <aside className={`keep ${plain ? 'plain' : ''}`} aria-label="Save your progress"><p>{what} <span className="mute">Saved on this device only.</span></p><div className="row"><button className="btn sm" onClick={() => openAccount('up')}>Keep it with an account</button><button className="link" onClick={() => { local.setItem(LATER, String(Date.now())); setGone(true); }}>Not now</button></div></aside>;
 }
 export const SAVED = { guest: 'Saved on this device', starting: 'Signing in…', saving: 'Saving…', saved: 'Saved to your account', waiting: 'Waiting to save' } as const;
 /** The quiet line in the navigation that always says where progress lives. */

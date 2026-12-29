@@ -1,5 +1,7 @@
 import { asked, COUNTER, COUNTING } from '../lib/stats';
-import { REPO } from '../lib/links';
+import { REPO, STOCKFISH } from '../lib/links';
+import type { ReactNode } from 'react';
+import { useEffect } from 'react';
 const out = { target: '_blank', rel: 'noreferrer' };
 /** What is counted, in plain words. Every line here has to stay true to src/lib/stats.ts. */
 function Counting() {
@@ -16,6 +18,24 @@ function Counting() {
     <p><b>Never sent:</b> your name, usernames, email, messages, invitation codes, moves, games, or anything else you typed.</p>
     <p className="mute">The counting is done by {COUNTER}. Like every site you visit, it has to see your network address to receive anything, and it is told not to work out where you are from it. {asked() ? 'Your browser asks not to be tracked, so none of this is happening right now.' : 'If your browser asks not to be tracked, through Do Not Track or Global Privacy Control, none of this happens at all.'} The <a href={`${REPO}/blob/main/src/lib/stats.ts`} {...out}>code that does it</a> is short, and open.</p></section>;
 }
+const A = ({ to, children }: { to: string; children: ReactNode }) => <a href={to} {...out}>{children}</a>;
+/** The engine's licence asks for directions to its source next to the engine itself, so they are here and not only in the repository. */
+function MadeOf() {
+  const rows: [string, ReactNode, ReactNode][] = [
+    ['The engine', <>Stockfish 19, as Stockfish.js {STOCKFISH.version}, the lite single-threaded build, unchanged. By the Stockfish developers and Nathan Rugg. The exact source is <A to={STOCKFISH.source}>Stockfish.js v{STOCKFISH.version}</A>, built from <A to={STOCKFISH.upstream}>Stockfish</A>.</>, <><A to="/engine/COPYING.txt">GPL-3.0</A></>],
+    ['This site', <>All of its own code, in <A to={REPO}>one public repository</A>. You may read it, change it and run your own.</>, <A to={`${REPO}/blob/main/LICENSE`}>GPL-3.0</A>],
+    ['Puzzles, openings', <>Puzzles, opening names and game statistics from the <A to="https://database.lichess.org">Lichess open database</A>. Thank you, Lichess.</>, 'CC0'],
+    ['Piece sets', <>Cburnett by Colin M.L. Burnett and Merida by Armando Hernandez Marroquin.</>, 'GPL-2.0 or later'],
+    ['', <>Chessnut by Alexis Luengas.</>, 'Apache 2.0'],
+    ['', <>Fantasy and Celtic by Maurizio Monge. Statue, the set you start with, is carved from Celtic.</>, 'MIT'],
+    ['', <>RhosGFX by RhosGFX.</>, 'CC0'],
+    ['Letters', <>Archivo by Omnibus-Type and Michroma by The Michroma Project Authors.</>, 'OFL 1.1'],
+    ['Plumbing', <>React, React Router, PeerJS and Supabase’s client (MIT), and chess.js (BSD 2-Clause).</>, ''],
+    ['Sounds', <>All 29 are made by the site itself, in your browser.</>, ''],
+  ];
+  return <section className="panel stack" id="made-of"><h2>What this is made of</h2><p>Mostly other people’s generosity. Everything here may be copied under these terms.</p><table className="table"><tbody>{rows.map(([a, b, c], i) => <tr key={i}><td>{a}</td><td className="mute">{b}</td><td className="mute small">{c}</td></tr>)}</tbody></table></section>;
+}
 export default function FinePrint() {
-  return <div className="page" style={{ maxWidth: 820 }}><div className="head"><div><h1>The fine print</h1><p>Such as it is. Other sites hide theirs. This is all of mine.</p></div></div><Counting /></div>;
+  useEffect(() => { const id = location.hash.slice(1); if (id) document.getElementById(id)?.scrollIntoView(); }, []);
+  return <div className="page" style={{ maxWidth: 820 }}><div className="head"><div><h1>The fine print</h1><p>Such as it is. Other sites hide theirs. This is all of mine.</p></div></div><section className="panel stack" id="not-them"><h2>Who this is not</h2><p>This is an independent project. It is not affiliated with, endorsed by or paid for by Chess.com or Lichess. Their names belong to them, and are used here to say whose games you can bring along and whose prices I am complaining about.</p></section><Counting /><MadeOf /></div>;
 }

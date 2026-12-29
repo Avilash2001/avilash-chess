@@ -2,6 +2,7 @@
 import { useSyncExternalStore } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { applyGames, clearLocal, gamesLoaded, get, getGames, onLocalChange, replaceState, repair, setSetting } from './store';
+import { local as kept } from './keep';
 import { nameFromEmail } from './name';
 import type { Game, State } from './store';
 import { newMeta, pending, syncOnce } from './sync';
@@ -10,14 +11,14 @@ import type { Meta, Remote } from './sync';
 const URL = import.meta.env.VITE_SUPABASE_URL ?? 'https://akbewrzcdxtknkucjszw.supabase.co', KEY = import.meta.env.VITE_SUPABASE_KEY ?? 'sb_publishable_V3OcJGTfweQBKQEBgt11aA_JAzbElv7';
 const AUTH = 'kingside-auth', META = 'kingside-sync';
 export interface Account { email: string | null; status: 'guest' | 'starting' | 'saving' | 'saved' | 'waiting'; note: string; /** Set when a nameless account was just given a name without the player watching. */ named: string }
-let acc: Account = { email: null, status: localStorage.getItem(AUTH) ? 'starting' : 'guest', note: '', named: '' }; const subs = new Set<() => void>();
+let acc: Account = { email: null, status: kept.getItem(AUTH) ? 'starting' : 'guest', note: '', named: '' }; const subs = new Set<() => void>();
 const set = (p: Partial<Account>) => { acc = { ...acc, ...p }; subs.forEach(f => f()); };
 export const useAccount = () => useSyncExternalStore(cb => { subs.add(cb); return () => { subs.delete(cb); }; }, () => acc);
 
 let made: Promise<SupabaseClient> | null = null;
 const client = () => (made ??= import('@supabase/supabase-js').then(m => m.createClient(URL, KEY, { auth: { storageKey: AUTH, detectSessionInUrl: false } })).catch(e => { made = null; throw e; }));
-let meta: Meta | null = (() => { try { return JSON.parse(localStorage.getItem(META) || 'null'); } catch { return null; } })();
-const saveMeta = () => { try { if (meta) localStorage.setItem(META, JSON.stringify(meta)); else localStorage.removeItem(META); } catch { /* storage full: the next sync starts from what was saved before */ } };
+let meta: Meta | null = (() => { try { return JSON.parse(kept.getItem(META) || 'null'); } catch { return null; } })();
+const saveMeta = () => { if (meta) kept.setItem(META, JSON.stringify(meta)); else kept.removeItem(META); };
 
 const remote = (c: SupabaseClient, uid: string): Remote => {
   const ok = <T,>(r: { data: T; error: { message: string; code?: string } | null }) => { if (r.error) throw Object.assign(new Error(r.error.message), { code: r.error.code }); return r.data; };

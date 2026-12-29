@@ -1,4 +1,5 @@
 // What this browser remembers about games and battles shared by link, so that closing a tab never turns a host into a visitor.
+import { local, session } from './keep.ts';
 const LETTERS = 'abcdefghjkmnpqrstuvwxyz23456789', N = LETTERS.length, EPOCH = Date.UTC(2026, 0, 1), HOUR = 36e5;
 /** An invitation nobody has taken up lasts a day. A game that has begun waits a week for its players. */
 export const INVITE_LIFE = 24 * HOUR, GAME_LIFE = 7 * 24 * HOUR;
@@ -11,16 +12,16 @@ export const ranOut = (code: string, now = Date.now()) => { const t = madeAt(cod
 export interface Kept { host: boolean; /** Last touched. */ at?: number; /** Both players have been in the room. */ met?: boolean; foe?: string }
 const alive = (k: Kept, now: number) => now - (k.at ?? now) < (k.met ? GAME_LIFE : INVITE_LIFE + HOUR);
 export function shelf<T extends Kept>(prefix: string) {
-  const read = (code: string): T | null => { try { const v = JSON.parse(localStorage.getItem(prefix + code) ?? sessionStorage.getItem(prefix + code) ?? 'null'); return v === 1 ? ({ host: true, at: Date.now() } as T) : v; } catch { return null; } };
-  const drop = (code: string) => { try { localStorage.removeItem(prefix + code); sessionStorage.removeItem(prefix + code); } catch { /* storage blocked: nothing was kept */ } };
+  const read = (code: string): T | null => { try { const v = JSON.parse(local.getItem(prefix + code) ?? session.getItem(prefix + code) ?? 'null'); return v === 1 ? ({ host: true, at: Date.now() } as T) : v; } catch { return null; } };
+  const drop = (code: string) => { local.removeItem(prefix + code); session.removeItem(prefix + code); };
   return {
     load(code: string): T | null { const v = read(code); if (v && !alive(v, Date.now())) { drop(code); return null; } return v; },
-    save(code: string, v: T) { const s = JSON.stringify({ ...v, at: Date.now() }); try { localStorage.setItem(prefix + code, s); } catch { try { sessionStorage.setItem(prefix + code, s); } catch { /* the room still works until the page closes */ } } },
+    save(code: string, v: T) { const s = JSON.stringify({ ...v, at: Date.now() }); if (!local.setItem(prefix + code, s)) session.setItem(prefix + code, s); },
     drop,
     /** Everything still open, most recent first. Old ones are cleared away in passing. */
-    list(): [string, T][] { const out: [string, T][] = []; try { for (const k of Object.keys(localStorage)) if (k.startsWith(prefix)) { const c = k.slice(prefix.length), v = this.load(c); if (v) out.push([c, v]); } } catch { /* none */ } return out.sort((a, b) => (b[1].at ?? 0) - (a[1].at ?? 0)); },
+    list(): [string, T][] { const out: [string, T][] = []; for (const k of local.keys()) if (k.startsWith(prefix)) { const c = k.slice(prefix.length), v = this.load(c); if (v) out.push([c, v]); } return out.sort((a, b) => (b[1].at ?? 0) - (a[1].at ?? 0)); },
   };
 }
-export const forgetRooms = () => { try { for (const k of Object.keys(localStorage)) if (/^of-(room|battle)-/.test(k)) localStorage.removeItem(k); } catch { /* none */ } };
+export const forgetRooms = () => { for (const k of local.keys()) if (/^of-(room|battle)-/.test(k)) local.removeItem(k); };
 /** Tells a returning player from a third one. Random, and only ever sent to the person being played. */
-export const seat = () => { const K = 'kingside-seat'; try { let s = localStorage.getItem(K); if (!s) localStorage.setItem(K, (s = newCode())); return s; } catch { return newCode(); } };
+export const seat = () => { const K = 'kingside-seat'; let s = local.getItem(K); if (!s) local.setItem(K, (s = newCode())); return s; };

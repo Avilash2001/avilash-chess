@@ -9,7 +9,7 @@ export function OneTab({ room, children }: { room: string; children: ReactNode }
     navigator.locks.request(`kingside-${room}`, how === 'steal' ? { steal: true } : { ifAvailable: true }, lock => {
       if (gone.current) return; if (!lock) { if (how === 'ask') setTimeout(() => !gone.current && claim('again'), 700); else set('taken'); return; } // a page being reloaded lets go a moment late
       set('here'); return new Promise<void>(r => { leave.current = r; });
-    }).catch(() => { if (!gone.current) set('taken'); });
+    }).catch(e => { if (!gone.current) set((e as Error)?.name === 'SecurityError' ? 'here' : 'taken'); }); // with storage blocked there are no locks to ask for, and the game matters more
   };
   useEffect(() => { gone.current = false; claim('ask'); return () => { gone.current = true; leave.current?.(); }; }, []);
   if (state === 'here') return <>{children}</>; if (state === 'wait') return <div className="page solo"><p className="mute" role="status">One moment…</p></div>;
