@@ -33,6 +33,36 @@
       "destination": "/api/share?page=puzzle"
     },
     {
+      "source": "/friend/:code",
+      "has": [
+        {
+          "type": "query",
+          "key": "from"
+        },
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(facebookexternalhit|Facebot|Twitterbot|Slackbot|Discordbot|WhatsApp|TelegramBot|LinkedInBot|Pinterestbot|redditbot|SkypeUriPreview|Embedly|Iframely|Mastodon|Bluesky|Applebot).*"
+        }
+      ],
+      "destination": "/api/share?page=friend"
+    },
+    {
+      "source": "/puzzles/battle/:code",
+      "has": [
+        {
+          "type": "query",
+          "key": "from"
+        },
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(facebookexternalhit|Facebot|Twitterbot|Slackbot|Discordbot|WhatsApp|TelegramBot|LinkedInBot|Pinterestbot|redditbot|SkypeUriPreview|Embedly|Iframely|Mastodon|Bluesky|Applebot).*"
+        }
+      ],
+      "destination": "/api/share?page=battle"
+    },
+    {
       "source": "/analysis",
       "destination": "/_pages/analysis.html"
     },

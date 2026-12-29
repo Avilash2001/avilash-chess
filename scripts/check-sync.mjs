@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { mergeState } from '../src/lib/merge.ts';
 import { newMeta, pending, syncOnce } from '../src/lib/sync.ts';
-import { nameFromEmail, NAME_MAX } from '../src/lib/name.ts';
+import { invite, inviter, nameFromEmail, NAME_MAX } from '../src/lib/name.ts';
 const R = (r = 800, n = 0) => ({ r, n, hist: [] });
 const blank = (o = {}) => ({ settings: { name: '' }, ratings: { bullet: R(), blitz: R(), rapid: R(), classical: R(), variant: R(), puzzle: R() }, seen: [], themes: {}, streakBest: 0, rush: {}, solved: 0, failed: 0, daily: {}, lessons: {}, drills: {}, vision: {}, solo: 0, bots: {}, days: {}, reps: {}, myLines: [], mistakes: [], badges: {}, guess: {}, v: 2, ...o });
 const server = () => {
@@ -16,6 +16,7 @@ const device = (srv, state = blank(), games = []) => {
   const d = { m, g, state, local: { state: () => d.state, setState: s => { d.state = s; }, game: id => g.get(id), applyGames: (put, drop) => { put.forEach(x => g.set(x.id, x)); drop.forEach(i => g.delete(i)); }, saveMeta() {} }, sync: () => syncOnce(m, d.local, srv.api), change: o => { d.state = { ...d.state, ...o }; m.dirty = true; }, play: x => { g.set(x.id, x); m.games.push(x.id); }, del: id => { g.delete(id); m.games = m.games.filter(i => i !== id); m.gone.push(id); } }; return d;
 };
 const tests = {
+  'an invitation carries a name, and nothing else': () => { const back = n => inviter(new URL('http://x' + invite('/friend/abc', n)).search); for (const n of ['Ada Lovelace', 'José', 'O’Neil-Smith Jr.', '王伟', 'प्रिया']) assert.equal(back(n), n); assert.equal(invite('/friend/abc', ''), '/friend/abc'); assert.equal(back('😀'), ''); assert.equal(inviter('?from=' + encodeURIComponent('<b>http://evil.test/"')), 'bhttpevil.test'); assert.equal(inviter(''), ''); assert(inviter('?from=' + 'a'.repeat(500)).length <= NAME_MAX); },
   'an email makes a friendly name, and is never given away': () => { for (const [e, n] of Object.entries({ 'ada.lovelace99@example.com': 'Ada Lovelace', 'robin2001@example.com': 'Robin', 'JOSÉ_maria-k@example.com': 'José Maria K', 'sam+chess@example.com': 'Sam', 'r2d2@example.com': 'R2d' })) assert.equal(nameFromEmail(e), n); for (const e of ['12345@example.com', 'x@example.com', '_@example.com', '@example.com']) assert.match(nameFromEmail(e), /^Player \d{4}$/); assert.equal(nameFromEmail('7@a.b'), nameFromEmail('7@A.B')); for (const e of ['a'.repeat(60) + '@x.y', 'one.two.three.four.five.six.seven@x.y']) assert(nameFromEmail(e).length <= NAME_MAX && nameFromEmail(e).trim() === nameFromEmail(e)); },
   'merging twice changes nothing': () => { const a = blank({ solved: 5, bots: { pip: [2, 0, 1] }, days: { x: 3 }, drills: { q: 9 }, seen: ['a', 'b'] }), b = blank({ solved: 3, bots: { pip: [1, 1, 1] }, days: { y: 1 }, drills: { q: 7 }, seen: ['b', 'c'] }), m = mergeState(a, b); assert.deepEqual(m.bots.pip, [2, 1, 1]); assert.equal(m.solved, 5); assert.equal(m.drills.q, 7); assert.deepEqual(new Set(m.seen), new Set(['a', 'b', 'c'])); assert.deepEqual(mergeState(m, b), mergeState(mergeState(m, b), b)); assert.deepEqual(m.days, { x: 3, y: 1 }); },
   'the better-tested rating wins': () => { const a = blank(), b = blank(); a.ratings.rapid = R(900, 2); b.ratings.rapid = R(1200, 30); assert.equal(mergeState(a, b).ratings.rapid.r, 1200); },
