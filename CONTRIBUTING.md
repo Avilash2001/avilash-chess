@@ -45,6 +45,7 @@ Open http://localhost:5173. That is all. There is no database to set up and ther
        npm run check:sync      # account syncing
        npm run check:notation  # notation school and the plain-English translator
        npm run check:voice     # spoken moves
+       npm run check:share     # shared links and their previews (build first)
        npm run check:lines     # openings and classic games are legal
        npm run check:lessons   # lesson solutions against Stockfish (slower)
        npm run check:drills    # endgame drills against a tablebase (needs a connection)
@@ -55,7 +56,7 @@ Open http://localhost:5173. That is all. There is no database to set up and ther
 ## The few things that will not change
 
 - Nothing goes behind a paywall, a limit or a compulsory account.
-- No ads and no trackers.
+- No ads and no trackers. The site may count what happens on it, never who did it: see "Good to know" in the README.
 - The site keeps working when the account service does not.
 - The board comes first. Effects never delay a move or block a click, and they can always be switched off.
 - Jokes about paywalls stay truthful. Jokes about people are not welcome.

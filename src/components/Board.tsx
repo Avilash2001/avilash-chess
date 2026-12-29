@@ -8,6 +8,7 @@ import { boardOf } from '../lib/tactics';
 import { buzz, markDrop, play } from '../lib/sound';
 import { ascend, awake, rays, shatter, shudder, stride } from '../lib/magic';
 import { Chess } from 'chess.js';
+import { began } from '../lib/stats';
 export type Dests = Map<string, string[]>;
 export interface Arrow { from: string; to: string; color?: string }
 export interface BoardProps { fen: string; flip?: boolean; dests?: Dests; onMove?: (from: string, to: string, promo?: string) => boolean | void; last?: string[] | null; check?: string | null; arrows?: Arrow[]; marks?: { sq: string; color: string }[]; badge?: { sq: string; cls: Cls } | null; fog?: Set<number> | null; premove?: 'w' | 'b' | null; onPremove?: (m: string[] | null) => void; premoved?: string[] | null; dropPiece?: string | null; onSquare?: (sq: string) => void; promos?: string; free?: boolean; label?: string; coords?: boolean; /** Whether the checked king is mated. Worked out for standard chess when left out. */ mate?: boolean }
@@ -47,6 +48,7 @@ export default function Board(p: BoardProps) {
     if (from === to) return false;
     if (p.free) { p.onMove?.(from, to); return true; }
     if (p.dests?.get(from)?.includes(to)) {
+      began();
       const pc = b[sqIndex(from)]; if (pc.toLowerCase() === 'p' && (to[1] === '8' || to[1] === '1')) { if (st.autoQueen && !p.promos) { if (dragged) markDrop(); p.onMove?.(from, to, 'q'); } else { setPromo([from, to]); return true; } } else { noAnim.current = dragged; if (dragged) markDrop(); buzz(8); p.onMove?.(from, to); }
       setSel(null); return true;
     }

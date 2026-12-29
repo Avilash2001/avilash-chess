@@ -17,6 +17,7 @@ import { endSound, moveSound, play as snd, speak } from '../lib/sound'; import {
 import { DREW, LOST, sass, TALK, WON } from '../lib/sass'; import { SavePrompt } from '../components/Account';
 import { openingOf, openings, epd } from '../lib/data';
 import { VoiceMoves } from '../components/VoiceMoves';
+import { began, track } from '../lib/stats';
 export interface Setup { bot: string; elo?: number; color: 'w' | 'b'; tc: string; coach: boolean; help: { takeback: boolean; hints: boolean; bar: boolean; threats: boolean }; fen?: string; sans?: string[]; clock?: { w: number; b: number } }
 const SAVE = 'of-active'; export const activeGame = (): Setup | null => { try { return JSON.parse(localStorage.getItem(SAVE) || 'null'); } catch { return null; } };
 export default function BotGame({ setup, onExit, again }: { setup: Setup; onExit: () => void; again: () => void }) {
@@ -31,6 +32,7 @@ export default function BotGame({ setup, onExit, again }: { setup: Setup; onExit
   const finish = useCallback(async (result: Game['result'], end: string) => {
     if (done.current) return; done.current = true; gen.current++; clock.stop(); localStorage.removeItem(SAVE); setPre(null);
     const score = result === '1/2-1/2' ? 0.5 : (result === '1-0') === (me === 'w') ? 1 : 0; setTimeout(() => endSound(score), end === 'checkmate' ? 750 : 0); setChat(score === 0.5 ? '' : score ? TALK[bot.id].lose : TALK[bot.id].win); const pool = poolOf(min, inc), rec = c.history(); let delta = 0; const my = get().ratings[pool].r, id = uid();
+    track('bot_finished', { bot: bot.id, coach: setup.coach, helped, result: score === 1 ? 'won' : score ? 'drew' : 'lost', how: end, moves: Math.ceil(rec.length / 2) });
     if (rec.length >= 2) {
       if (!helped) { delta = rate(pool, bot.elo, score); update(s => { const b = s.bots[bot.id] ?? [0, 0, 0]; const n = [...b] as [number, number, number]; n[score === 1 ? 0 : score === 0.5 ? 1 : 2]++; return { bots: { ...s.bots, [bot.id]: n } }; }); }
       active(3); const op = setup.fen ? null : await openingOf(rec).catch(() => null), nm = get().settings.name || 'You';
@@ -53,9 +55,9 @@ export default function BotGame({ setup, onExit, again }: { setup: Setup; onExit
   };
   const mine = (from: string, to: string, promo?: string): boolean => {
     if (done.current || c.turn() !== me) return false; const before = c.fen(); let m; try { m = c.move({ from, to, promotion: promo ?? 'q' }); } catch { return false; }
-    if (setup.coach) { setTalk(null); void feedback(before, m.lan, c.history().length - 1); } after(m.san); return true;
+    began(); if (setup.coach) { setTalk(null); void feedback(before, m.lan, c.history().length - 1); } after(m.san); return true;
   };
-  useEffect(() => { if (!setup.sans?.length) snd('start'); if (min) clock.set(setup.clock?.w ?? min * 60000, setup.clock?.b ?? min * 60000, c.history().length ? c.turn() : null); if (setup.coach && !setup.sans?.length) setTalk({ text: `Welcome. I will comment on each of your moves. You can take back as often as you like: this game is for learning, so it is unrated.`, ply: -1 }); return () => { gen.current++; undone.current++; engine('bot').stop(); engine().stop(); }; }, []);
+  useEffect(() => { if (!setup.sans?.length) { snd('start'); track('bot_started', { bot: bot.id, coach: setup.coach, clock: setup.tc !== '0+0' }); } if (min) clock.set(setup.clock?.w ?? min * 60000, setup.clock?.b ?? min * 60000, c.history().length ? c.turn() : null); if (setup.coach && !setup.sans?.length) setTalk({ text: `Welcome. I will comment on each of your moves. You can take back as often as you like: this game is for learning, so it is unrated.`, ply: -1 }); return () => { gen.current++; undone.current++; engine('bot').stop(); engine().stop(); }; }, []);
   useEffect(() => { // opponent
     if (done.current || turn === me) return; const my = ++gen.current, t0 = Date.now(), fen = c.fen(), ply = c.history().length; setStuck(false);
     void (async () => { try { const u = await botMove(fen, ply, bot, !setup.fen); const wait = Math.min(min ? Math.max(250, clock.now()[them] / 90) : 700, 1400) * (0.6 + Math.random() * 0.8) - (Date.now() - t0); if (wait > 0) await new Promise(r => setTimeout(r, wait)); if (my !== gen.current || done.current || !u) return; const m = c.move(mv(u)); after(m.san); } catch { if (my === gen.current) setStuck(true); } })();

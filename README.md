@@ -39,6 +39,10 @@ The Vercel project is connected to this repository, so every push to `main` goes
 
 ## Good to know
 
+- **Counting is off** until you turn it on, and then it counts what happens, not who did it: pages opened, games, puzzles and reviews started and finished, whether shared links and invitations work, and what breaks. No cookies, nothing stored to recognise a visitor by, and never a name, code, message, move or game. Browsers that send Do Not Track or Global Privacy Control are not counted at all. `src/lib/stats.ts` does it, `src/lib/scrub.ts` keeps anything personal out, and the site says all of this to visitors at `/fine-print`.
+  - To turn it on, make a free [PostHog](https://posthog.com) project, choose the EU region, and check that Settings, Project, "IP data capture" is set to discard. Then add two environment variables in Vercel, `VITE_STATS_URL` (`https://eu.i.posthog.com`) and `VITE_STATS_KEY` (the project key, which starts with `phc_` and is meant to be public), and deploy again. Set them for Production only, so preview deploys are not counted. To turn it off, delete them.
+  - To use another service, write a file like `src/lib/posthog.ts` for it.
+- Every link the site shares ends in `via=` and the button it came from (`src/lib/via.ts`), because chat apps do not say where a visitor came from. Links you post yourself can carry one too, such as `?via=reddit`.
 - Guests' progress is stored in the browser (localStorage and IndexedDB), and nothing contacts the account server until someone signs in. Storage keys still carry the site's first name, `open-file`, so nobody lost progress when it was renamed.
 - Accounts live in Supabase. `supabase/migrations` holds the whole schema, `src/lib/sync.ts` the syncing rules. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_KEY` to use another project; the key is the publishable one and is meant to be public.
 - "Confirm email" is off in Supabase, so sign-up is instant. Resetting a forgotten password by email needs an SMTP service connected first.
@@ -56,6 +60,7 @@ The Vercel project is connected to this repository, so every push to `main` goes
     npm run check:sync      # account syncing between two devices and a bad connection
     npm run check:notation  # every move in the notation school, and the plain-English translator
     npm run check:voice     # spoken moves, including real mishearings
+    npm run check:share     # shared links: their tags, their previews, and that nothing personal is counted (build first)
     npm run check:sounds    # level, length and distinctness of every sound effect
     npm run build           # types and production build
     npm run check:lessons   # every lesson solution against Stockfish

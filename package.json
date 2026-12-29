@@ -17,6 +17,7 @@
     "check:notation": "node scripts/check-notation.mjs",
     "check:voice": "node scripts/check-voice.mjs",
     "check:pages": "node scripts/check-pages.mjs",
+    "check:share": "node scripts/check-share.mjs",
     "cards": "node scripts/build-cards.mjs",
     "check:sounds": "node scripts/check-sounds.mjs",
     "check:lessons": "node scripts/check-lessons.mjs lessons",

@@ -20,3 +20,4 @@ jobs:
       - run: npm run check:lines
       - run: npm run check:sounds
       - run: npm run check:pages
+      - run: npm run check:share

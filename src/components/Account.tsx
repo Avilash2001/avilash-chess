@@ -2,7 +2,7 @@ import { useEffect, useId, useState } from 'react';
 import { changePassword, deleteAccount, enter, leave, useAccount } from '../lib/account';
 import { NAME_MAX, tidy } from '../lib/name';
 import { setSetting, useStore } from '../lib/store';
-import { Icon, Modal, Seg, toast } from './ui';
+import { Icon, Modal, Seg, toast } from './ui'; import { track } from '../lib/stats';
 type Kind = 'up' | 'in';
 let show: (k: Kind) => void = () => {}; export const openAccount = (k: Kind = 'up') => show(k);
 /** Lives once at the top of the app, so any page can ask for the form. */
@@ -11,7 +11,7 @@ function Form({ first, close }: { first: Kind; close: () => void }) {
   const [kind, setKind] = useState(first), [email, setEmail] = useState(''), [pass, setPass] = useState(''), [see, setSee] = useState(false), [busy, setBusy] = useState(false), [err, setErr] = useState(''), [name, setName] = useState<string | null>(null), id = useId(), up = kind === 'up';
   const go = async () => {
     if (!/^\S+@\S+\.\S+$/.test(email.trim())) return setErr('Enter your email address.'); if (up && pass.length < 8) return setErr('Use at least 8 characters for the password.'); if (!pass) return setErr('Enter your password.');
-    setBusy(true); setErr(''); try { const made = await enter(kind, email.trim(), pass); if (made) return setName(made); toast(up ? 'Account created. Your progress is saved.' : 'Signed in'); close(); } catch (e) { setErr((e as Error).message); setBusy(false); }
+    setBusy(true); setErr(''); try { const made = await enter(kind, email.trim(), pass); track(up ? 'account_created' : 'signed_in'); if (made) return setName(made); toast(up ? 'Account created. Your progress is saved.' : 'Signed in'); close(); } catch (e) { setErr((e as Error).message); setBusy(false); }
   };
   if (name !== null) return <Modal key="name" onClose={close}><h2>This is you now</h2><p className="mute">{up ? 'Your account is ready and your progress is saved. ' : ''}We made you a name. Friends see it when you play them, and they never see your email. Change it now, or any time in Settings.</p><form className="stack" onSubmit={e => { e.preventDefault(); const n = tidy(name); if (!n) return setErr('Type a name.'); setSetting({ name: n }); close(); }}><label className="f">Your name<input type="text" autoComplete="nickname" autoFocus maxLength={NAME_MAX} value={name} onFocus={e => e.target.select()} onChange={e => { setName(e.target.value); setErr(''); }} aria-invalid={!!err} /></label>{err && <p className="err" role="alert">{err}</p>}<button className="btn pri">That’s me</button></form></Modal>;
   return <Modal key="form" onClose={close}><h2>{up ? 'Keep your progress' : 'Welcome back'}</h2><p className="mute">{up ? 'A free account saves your ratings, streak and games, and brings them to your other devices. Everything here works without one. No card, no trial, no padlocks.' : 'Progress on this device is added to your account.'}</p>
