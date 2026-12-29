@@ -6,13 +6,14 @@ import { DRILLS } from './drills.ts';
 import { CLASSICS } from './classics.ts';
 import { COURSES } from './openings.ts';
 import { CHAPTERS } from './notation.ts';
+import { NAME } from '../lib/links.ts';
 export interface Page { path: string; title: string; about: string; /** Preview picture: public/og/<card>.png */ card: string; head: string; sub: string; piece?: string; fen?: string; flip?: boolean; /** Kept out of search results: private, or different for everybody. */ hidden?: boolean }
-const NAME = 'Kingside', cut = (s: string, n = 155) => (s.length <= n ? s : s.slice(0, s.lastIndexOf(' ', n - 1)).replace(/[,.;:]$/, '') + '…');
+const cut = (s: string, n = 155) => (s.length <= n ? s : s.slice(0, s.lastIndexOf(' ', n - 1)).replace(/[,.;:]$/, '') + '…');
 const page = (path: string, title: string, about: string, head: string, sub: string, art: Partial<Page>): Page => ({ path, title: path === '/' ? title : `${title} | ${NAME}`, about: cut(about), card: path === '/' ? 'home' : path.slice(1).replace(/\W+/g, '-'), head, sub, ...art });
 const after = (sans: string, n = 99) => { const c = new Chess(); for (const s of sans.trim().split(/\s+/).slice(0, n)) c.move(s); return c.fen(); };
 const mid = (pgn: string, ply: number) => { const c = new Chess(); c.loadPgn(pgn); const l = c.history({ verbose: true }); return l[Math.min(ply, l.length - 1)].before; };
 export const PAGES: Page[] = [
-  page('/', 'Kingside: play, train and learn chess for free', 'Play bots or a friend, solve 36,889 puzzles, learn from interactive lessons and review every game. Nothing behind a paywall and no account needed.', 'Chess, with nothing locked', 'Bots, puzzles, lessons and full game reviews. Free, and no account needed.', { piece: 'N' }),
+  page('/', `${NAME}: play, train and learn chess for free`, 'Play bots or a friend, solve 36,889 puzzles, learn from interactive lessons and review every game. Nothing behind a paywall and no account needed.', 'Chess, with nothing locked', 'Bots, puzzles, lessons and full game reviews. Free, and no account needed.', { piece: 'N' }),
   page('/play', 'Play chess against a computer, free', 'Seventeen bots from 250 to 3200, a coach who explains every move, eight variants and same-device games. Every one of them is unlocked.', 'Pick someone to beat', 'Seventeen bots from 250 to 3200. All of them unlocked.', { piece: 'Q' }),
   page('/friend', 'Play chess with a friend by link', 'Create a game, send the link and play. Clocks, chat, takebacks, rematches and eight variants. No account and nothing to install.', 'Play a friend', 'Send a link. The game starts when they open it.', { piece: 'R' }),
   page('/puzzles', 'Free chess puzzles with no daily limit', '36,889 rated puzzles from real games, sorted by more than 40 themes, with a daily puzzle, Rush and battles against a friend. No daily limit.', 'Puzzles, without the limit', '36,889 positions from real games.', { piece: 'N' }),

@@ -1,6 +1,6 @@
 // Works out what a shared puzzle or analysis link is showing, and turns away what no link of ours would ask for. Files starting with an underscore are not served.
 import { Chess } from 'chess.js';
-export const SITE = 'https://chess.avilash.org';
+export const SITE = 'https://chess.avilash.org', NAME = 'Queenfall';
 /** A position fit to draw, or null. Everything here arrives from the address bar, so nothing is trusted. */
 export function position(fen) { if (typeof fen !== 'string' || fen.length > 100) return null; try { const c = new Chess(fen); return { fen: c.fen(), turn: c.turn() }; } catch { return null; } }
 /** The same picture always has the same address: move counters and castling rights do not show on a board. So every repeat comes from the cache. */

@@ -10,7 +10,7 @@ web
 Anyone who wants to play, train at or learn chess, from people who do not yet know how the pieces move to strong club players. They arrive on phones, tablets and desktops, often through a friend's invite link. The site must feel like it belongs to whoever opened it, not to its maker.
 
 ## Product Purpose
-Kingside is a complete chess site for playing, training and learning with nothing behind a paywall and no daily limits. Success is a visitor starting a game, puzzle, lesson or review within seconds, without signing up.
+Queenfall is a complete chess site for playing, training and learning with nothing behind a paywall and no daily limits. Success is a visitor starting a game, puzzle, lesson or review within seconds, without signing up.
 
 ## Positioning
 Everything that other chess sites sell as a subscription (unlimited reviews, puzzles, coach, insights) is free here, because the engine and training run on the visitor's own device.
@@ -28,7 +28,7 @@ Short daily sessions (the daily climb, a review, a lesson), longer sit-down game
 - Friend games connect browsers directly through PeerJS.
 
 ## Brand Commitments
-- Name: Kingside.
+- Name: Queenfall, one word, capital Q only. Giving up your queen to win is the most famous move in chess, and here the beaten pieces really do fall.
 - The user asked for a clean, modern, elegant and luxurious feel, and chose a black record-sleeve look with living, enchanted pieces across the whole site. The magic is original: no names, characters or imagery from existing franchises.
 - Voice: dry, warm, first-person jokes with an off switch in Settings ("Attitude").
 - No greeting, title or default may name the maker.

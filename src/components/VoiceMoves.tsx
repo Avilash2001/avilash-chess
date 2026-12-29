@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import type { Arrow } from './Board';
 import { Icon } from './ui';
 import { say } from '../lib/notation';
+import { NAME } from '../lib/links';
 import { canListen, listen } from '../lib/listen';
 import { aboutMoves, best, choose, stops } from '../lib/voice';
 import type { Option } from '../lib/voice';
@@ -45,6 +46,6 @@ export function VoiceMoves(p: Props) {
     {next && <div className="row"><div className={`fuse grow ${held ? 'held' : ''}`} aria-hidden="true"><i key={next.san} style={{ animationDuration: `${LOOK}ms` }} /></div><button className="btn sm" onClick={cancel}>Cancel</button></div>}
     {ask && <div className="row">{ask.moves.map(m => <button key={m.san} className="btn sm" onClick={() => offer(m)}>{m.san}{ask.moves.filter(x => x.san[0] === m.san[0] && x.to === m.to).length > 1 && ` from ${m.from}`}</button>)}<button className="btn sm" onClick={cancel}>{ask.moves.length === 1 ? 'No' : ask.moves.length === 2 ? 'Neither' : 'None'}</button></div>}
     {!on && !seen && <div className="row between"><p className="small grow"><b>New:</b> play without touching the board. Press the button and say “knight to f3”.</p><button className="btn sm icon" aria-label="Hide this tip" onClick={() => setSetting({ voiceSeen: true })}><Icon n="close" /></button></div>}
-    {on && !used && <p className="mute small">Your browser turns speech into text and may send the sound to its own speech service. Kingside never receives it. {p.pocket && 'Pieces from your pocket are still placed by hand. '}<Link to="/settings">Accent and settings</Link></p>}
+    {on && !used && <p className="mute small">Your browser turns speech into text and may send the sound to its own speech service. {NAME} never receives it. {p.pocket && 'Pieces from your pocket are still placed by hand. '}<Link to="/settings">Accent and settings</Link></p>}
   </div>;
 }

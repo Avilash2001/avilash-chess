@@ -4,6 +4,7 @@ import share from '../api/share.js'; import picture from '../api/card.js';
 import { pack, unpack, LONGEST } from '../api/_game.js'; import { readGame, reviewPath } from '../src/lib/gamelink.ts'; import { Chess } from 'chess.js'; import { CLASSICS } from '../src/content/classics.ts';
 import { arrival, SURFACES, tag, untag } from '../src/lib/via.ts';
 import { acquainted, origin, scrub } from '../src/lib/scrub.ts';
+import { NAME } from '../src/lib/links.ts'; import * as served from '../api/_position.js';
 const { rewrites } = JSON.parse(readFileSync('vercel.json', 'utf8')), ROBOT = 'WhatsApp/2.24.1 A', PERSON = 'Mozilla/5.0 (iPhone; CPU iPhone OS 19_0 like Mac OS X) Safari/605.1', SITE = 'https://chess.avilash.org';
 /** What Vercel does with an address: a file if there is one, then the first rewrite that fits. */
 export function route(address, agent) {
@@ -29,6 +30,7 @@ const FEN = 'r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3',
 const sansOf = pgn => { const c = new Chess(); c.loadPgn(pgn); return c.history(); }, OPERA = { sans: sansOf(CLASSICS[0].pgn), white: 'Ada Lovelace', black: 'secret_name', me: 'w', result: '1-0', end: 'secret_name was checkmated', we: 1510, be: 1490, mode: 'import' };
 LINKS.review = [reviewPath({ ...OPERA, mode: 'bot', black: 'Meridian' }), /^White against Meridian, every move explained/, '/_pages/review.html'];
 const tests = {
+  'previews and pages call the site by the same name': async () => { assert.equal(served.NAME, NAME); for (const [path] of Object.values(LINKS)) { const { body } = await seen(path); assert.equal(meta(body, 'og:site_name'), NAME); assert(body.includes(` | ${NAME}</title>`)); } },
   'a game survives the trip, whatever was played': () => {
     let seed = 7; const rnd = n => (seed = (seed * 48271) % 2147483647) % n; for (let k = 0; k < 60; k++) { const c = new Chess(); while (!c.isGameOver() && c.history().length < 20 + rnd(200)) { const l = c.moves(); c.move(l[rnd(l.length)]); } const g = { sans: c.history(), me: [null, 'w', 'b'][k % 3], result: c.isCheckmate() ? (c.turn() === 'w' ? '0-1' : '1-0') : c.isStalemate() ? '1/2-1/2' : ['1-0', '0-1', '1/2-1/2', '*'][k % 4], end: c.isCheckmate() ? 'checkmate' : c.isStalemate() ? 'stalemate' : ['resignation', 'time', 'draw agreed'][k % 3], we: k * 50 || undefined, be: 800 }, b = unpack(pack(g)); assert.deepEqual({ sans: b.sans, me: b.me, result: b.result, end: b.end, we: b.we, be: b.be }, g); assert.equal(b.last, c.fen()); }
     for (const x of CLASSICS) assert.deepEqual(unpack(pack({ sans: sansOf(x.pgn), result: '1-0', end: '', me: null })).sans, sansOf(x.pgn)); const fen = '8/8/8/4k3/8/8/4P3/4K3 b - - 0 1', p = unpack(pack({ sans: ['Kd4', 'Kd2'], fen, result: '*', end: '', me: 'w' })); assert.equal(p.fen, fen); assert.deepEqual(p.sans, ['Kd4', 'Kd2']);

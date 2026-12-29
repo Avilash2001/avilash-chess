@@ -1,6 +1,6 @@
-# Helping with Kingside
+# Helping with Queenfall
 
-Thank you for being here. Kingside is a chess site with nothing behind a paywall, and it gets better when people who use it change it. You do not need to be good at chess. You do not need to be an expert at code either.
+Thank you for being here. Queenfall is a chess site with nothing behind a paywall, and it gets better when people who use it change it. You do not need to be good at chess. You do not need to be an expert at code either.
 
 ## Ways to help
 
