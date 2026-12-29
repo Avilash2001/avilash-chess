@@ -53,7 +53,9 @@ The Vercel project is connected to this repository, so every push to `main` goes
 
 ## Link previews and search
 
-`src/content/pages.ts` lists every address with its title, description and picture. The build writes each one its own HTML file, plus `sitemap.xml` and `robots.txt`. `npm run cards` draws the pictures with Chrome. Shared puzzles and positions get a picture of the actual board from `api/`, which only link preview robots are sent to.
+`src/content/pages.ts` lists every address with its title, description and picture. The build writes each one its own HTML file, plus `sitemap.xml` and `robots.txt`. `npm run cards` draws the pictures with Chrome. Shared puzzles, positions and reviewed games get a picture of the actual board from `api/`, invitations say who they are from, and a link to a bot (`/play?bot=meridian`) shows its portrait. `vercel.json` only sends link preview robots there. A new bot needs its picture drawn with `node scripts/build-cards.mjs bot-<id>` and a line in `api/_bots.js`, and `npm run check:pages` says so if either is missing.
+
+A shared review (`/review/shared?g=…`) carries the whole game in its address, one byte a move (`api/_game.js`). Nothing is stored anywhere, and names are only in it when the player ticks the box.
 
 ## Checks
 

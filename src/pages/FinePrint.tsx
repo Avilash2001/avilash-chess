@@ -12,6 +12,7 @@ function Counting() {
       <tr><td>Pages</td><td className="mute">Which part of the site was opened, on roughly what size of screen, and the name of the site you came from.</td></tr>
       <tr><td>Chess</td><td className="mute">That a game, puzzle, review or import began or ended, and how it went.</td></tr>
       <tr><td>Sharing</td><td className="mute">Which share buttons are used, and whether an invitation reached the other player.</td></tr>
+      <tr><td>Buttons</td><td className="mute">That an account was made or signed in to, that a support link was followed, and how often “Upgrade to Premium” gets pressed. I could not resist that one.</td></tr>
       <tr><td>Trouble</td><td className="mute">When something breaks, what broke.</td></tr>
       <tr><td>Regulars</td><td className="mute">Whether this browser has played here before: today, this week, this month or longer ago. Your own saved progress answers that, and only the answer is sent.</td></tr>
     </tbody></table>
