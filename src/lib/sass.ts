@@ -1,4 +1,6 @@
 // The site's attitude lives here. Every quip has a plain fallback, used when the setting is off.
+import { height, STEPS } from './daily';
+import type { Climb } from './daily';
 import { get } from './store';
 const hash = (s: string) => { let h = 5381; for (const c of s) h = ((h * 33) ^ c.charCodeAt(0)) >>> 0; return h; };
 /** Same seed, same line, so text never flickers between renders. */
@@ -46,6 +48,11 @@ export const DREW = ['Everyone goes home equally annoyed.', 'Half a point each. 
 export const streakLine = (n: number) => (!get().settings.sass ? (n ? `${n} ${n === 1 ? 'day' : 'days'} in a row.` : 'Start a streak today.') : n === 0 ? 'No streak yet. Today is a perfectly good day to start one.' : n === 1 ? 'One day in a row. Technically a streak.' : n < 7 ? `${n} days in a row. It is becoming a habit.` : n < 30 ? `${n} days in a row. Your friends are starting to notice.` : `${n} days in a row. Do you need to talk to someone?`);
 export const verdict = (acc: number) => (!get().settings.sass ? '' : acc >= 95 ? 'Suspiciously good. I am not saying anything. I am just looking at you.' : acc >= 88 ? 'Proper chess. Somebody has been doing their puzzles.' : acc >= 78 ? 'Solid, with a couple of moments we do not need to discuss.' : acc >= 65 ? 'Some chess happened. Some other things happened too.' : 'The good news is that there is so much room to improve.');
 export const rushLine = (n: number) => (!get().settings.sass ? '' : n === 0 ? 'A bold strategy. Let us call that the warm-up.' : n < 8 ? 'The clock won that one. It usually does.' : n < 16 ? 'Respectable. Your pattern memory is waking up.' : n < 26 ? 'Fast and mostly correct. Dangerous combination.' : 'Alright, show-off.');
+/** One short line about a day's climb. `mine` puts it in the player's mouth, for sending. */
+export function climbLine(c: Climb, mine = false): string {
+  const n = height(c), top = n === STEPS, clean = top && c.steps.every(s => s.tries === 1 && !s.hints), I = mine ? 'I' : 'You'; if (!get().settings.sass) return top ? `${I} climbed all ${STEPS} steps${clean ? ' at the first try' : ''}.` : `${I} climbed ${n} of ${STEPS} steps.`;
+  return clean ? 'All the way up, and never looked down.' : top ? 'All the way up. Nobody needs to know how.' : n === 0 ? `${I} fell off the ground floor.` : n === 1 ? 'One step up. The view is fine from here.' : n < 4 ? `${I} came off at step ${n + 1}. It was slippery.` : `One step short. ${mine ? 'I am' : 'You are'} not going to talk about it.`;
+}
 type Say = { hi: string; take: string; ouch: string; win: string; lose: string };
 export const TALK: Record<string, Say> = {
   pip: { hi: 'Hi! Which one is the horse again?', take: 'I got one! Is that good?', ouch: 'Hey, I was using that.', win: 'I won? I WON! Wait, how?', lose: 'That was so fun. Again?' },

@@ -16,7 +16,7 @@ Kingside is a complete chess site for playing, training and learning with nothin
 Everything that other chess sites sell as a subscription (unlimited reviews, puzzles, coach, insights) is free here, because the engine and training run on the visitor's own device.
 
 ## Operating Context
-Short daily sessions (puzzle of the day, a review, a lesson), longer sit-down games against bots or a friend by link, and post-game analysis. The board is the working object on most screens.
+Short daily sessions (the daily climb, a review, a lesson), longer sit-down games against bots or a friend by link, and post-game analysis. The board is the working object on most screens.
 
 ## Capabilities and Constraints
 - Play (16 bots, custom strength, coach, friends by link, 8 variants, same device), puzzles, lessons, drills, openings, analysis, game review, import, insights, progress. No existing feature may be removed.

@@ -1,5 +1,6 @@
 // Joins two copies of the same player's progress, for when two devices both moved on since they last spoke.
 // Every rule gives the same answer when run twice, so merging again never counts anything double.
+import { further } from './daily.ts';
 import type { SRS, State } from './store.ts';
 type Rec<T> = Record<string, T>;
 const join = <T,>(a: Rec<T> = {}, b: Rec<T> = {}, pick: (x: T, y: T) => T): Rec<T> => { const out: Rec<T> = { ...b, ...a }; for (const k in a) if (k in b) out[k] = pick(a[k], b[k]); return out; };
@@ -19,7 +20,7 @@ export function mergeState(a: State, b: State): State {
     lessons: join(a.lessons, b.lessons, least), // when it was first finished
     notation: join(a.notation, b.notation, least),
     drills: join(a.drills, b.drills, least), // fewest moves needed
-    daily: join(a.daily, b.daily, (x, y) => x || y),
+    daily: join(a.daily, b.daily, further),
     reps: join(a.reps, b.reps, later),
     myLines: [...a.myLines, ...b.myLines.filter(l => !lines.has(l.id))],
     v: a.v, mistakes: [...a.mistakes.map(m => { const o = theirs.get(m.id); return o ? { ...m, srs: later(m.srs, o.srs) } : m; }), ...b.mistakes.filter(m => !ids.has(m.id))],

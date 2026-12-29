@@ -13,7 +13,7 @@ A chess site for playing, training and learning, with nothing behind a paywall a
 - **Coach**: a full game with a comment on every move, blunder warnings and hints, optionally read aloud
 - **Friends**: send a link and play, with clocks, chat, takebacks, draw offers and rematches
 - **Variants**: Chess960, Crazyhouse, Three-check, King of the Hill, Atomic, Antichess, Horde, Fog of War (bot, friend or same device)
-- **Puzzles**: 36,889 rated puzzles, 40+ themes, daily puzzle, Rush, Battle by link, last piece standing, and a deck made from your own mistakes
+- **Puzzles**: 36,889 rated puzzles, 40+ themes, a daily climb of five that is the same for everybody, Rush, Battle by link, last piece standing, and a deck made from your own mistakes
 - **Notation school**: ten hands-on chapters that teach how to read moves like Nxe5+, a decoder, a cheat sheet and endless practice. Moves are also explained in words under every move list
 - **Learn**: 26 interactive lessons, 13 endgame drills, board vision, guess-the-move with classic games
 - **Openings**: explorer, 3,865 named openings, repertoire trainer with spaced repetition, your own saved lines
@@ -58,6 +58,7 @@ The Vercel project is connected to this repository, so every push to `main` goes
 ## Checks
 
     npm run check:sync      # account syncing between two devices and a bad connection
+    npm run check:daily     # the daily climb: same puzzles for everybody, results that merge, nothing given away
     npm run check:notation  # every move in the notation school, and the plain-English translator
     npm run check:voice     # spoken moves, including real mishearings
     npm run check:share     # shared links: their tags, their previews, and that nothing personal is counted (build first)

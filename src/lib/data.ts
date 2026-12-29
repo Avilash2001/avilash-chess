@@ -1,6 +1,7 @@
 import { Chess } from 'chess.js';
 import { during } from './loading';
-import { get, today } from './store';
+import { placeOf } from './daily';
+import { get } from './store';
 export const epd = (fen: string) => fen.split(' ').slice(0, 4).join(' ');
 const cache: Record<string, Promise<any>> = {};
 const json = (u: string, what = 'Fetching puzzles…') => (cache[u] ??= during(what, () => fetch(u).then(r => { if (!r.ok) throw new Error(`Could not load ${u}`); return r.json(); })).catch(e => { delete cache[u]; throw e; }));
@@ -23,7 +24,8 @@ export async function pick(target: number, theme?: string, skip: Set<string> = n
 export async function byId(id: string, rating: number) { const l = await band(rating); const p = l.find(x => x[0] === id); return p ? toP(p) : null; }
 /** Deterministic, so the same date or room code gives everyone the same puzzles. */
 export function rng(seed: string) { let h = 1779033703; for (const c of seed) h = Math.imul(h ^ c.charCodeAt(0), 3432918353), h = (h << 13) | (h >>> 19); return () => { h = Math.imul(h ^ (h >>> 16), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; }; }
-export async function daily(d = today()): Promise<Puzzle> { const r = rng('daily' + d), l = await band(1200 + Math.floor(r() * 7) * 100); return toP(l[Math.floor(r() * l.length)]); }
+/** One step of a day's climb. Only one small file each, so the home page can show the first without fetching the rest. */
+export async function climbStep(day: string, step: number): Promise<Puzzle> { const { band: b, nth } = placeOf(day, step), l = await band(b); return toP(l[nth % l.length]); }
 export async function ladder(seed: string, n = 80, from = 500): Promise<Puzzle[]> {
   const need = [...new Set(Array.from({ length: n }, (_, i) => Math.floor((from + i * 28) / 100)))]; let got = 0; // all at once: one after another takes a phone several seconds
   await during('Fetching puzzles…', part => Promise.all(need.map(b => band(b * 100).then(() => part(++got / need.length))))); const r = rng(seed), out: Puzzle[] = []; for (let i = 0; i < n; i++) { const l = await band(from + i * 28); out.push(toP(l[Math.floor(r() * l.length)])); } return out;
