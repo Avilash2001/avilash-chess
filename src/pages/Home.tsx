@@ -1,0 +1,20 @@
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import Board from '../components/Board';
+import { daily } from '../lib/data';
+import type { Puzzle } from '../lib/data';
+import { dayStreak, today, useGames, useStore } from '../lib/store';
+import { LESSONS } from '../content/lessons';
+import { Icon } from '../components/ui';
+import Premium from '../components/Premium';
+import { QUOTES, streakLine } from '../lib/sass';
+import { Goal } from './Me'; import { GameRows } from './Games'; import { activeGame } from './BotGame'; import { Chess } from 'chess.js'; import { mv } from '../lib/coach';
+export default function Home() {
+  const [qi, setQi] = useState(() => Math.floor(Date.now() / 864e5)), s = useStore(x => x), g = useGames(), [p, setP] = useState<Puzzle | null>(null), next = LESSONS.find(l => !s.lessons[l.id]), due = s.mistakes.filter(m => m.srs.due <= Date.now()).length, lines = Object.values(s.reps).filter(r => r.due <= Date.now()).length, todo = g.find(x => !x.review && x.me && !x.variant), act = activeGame(), str = dayStreak(s.days); useEffect(() => { daily().then(setP).catch(() => {}); }, []);
+  const c = p && new Chess(p.fen); if (c) c.move(mv(p!.moves[0])); const plan: [string, string, string, boolean][] = [['Solve the puzzle of the day', '/puzzles/daily', s.daily[today()] === undefined ? 'One position, no clock' : 'Done for today', s.daily[today()] !== undefined], ...(due ? [['Fix your own mistakes', '/puzzles/mistakes', `${due} ${due === 1 ? 'position is' : 'positions are'} due`, false] as [string, string, string, boolean]] : []), ...(lines ? [['Refresh your openings', '/openings/train/due', `${lines} ${lines === 1 ? 'line is' : 'lines are'} due`, false] as [string, string, string, boolean]] : []), ...(next ? [[`Lesson: ${next.title}`, `/learn/${next.id}`, next.blurb, false] as [string, string, string, boolean]] : []), ['Play one slower game', '/play', '10 minutes or more teaches the most', g.some(x => x.mode !== 'import' && today(new Date(x.date)) === today())], ...(todo ? [['Review your last game', `/review/${todo.id}`, `${todo.white} against ${todo.black}`, false] as [string, string, string, boolean]] : [])];
+  return <div className="page"><div className="head"><div><h1>{s.settings.name ? `Your move, ${s.settings.name}` : 'Your move'}</h1><p>{streakLine(str)}</p></div><div className="row">{act && <Link className="btn" to="/play">Resume game</Link>}<Link className="btn pri" to="/play">Play</Link><Link className="btn" to="/friend">Play a friend</Link></div></div>
+    {s.settings.sass && <button className="quote" aria-label="Another quote" onClick={() => setQi(qi + 1)}><q>{QUOTES[qi % QUOTES.length][0]}</q> <cite>{QUOTES[qi % QUOTES.length][1]}</cite></button>}
+    <div className="hero"><div className="lead"><div className="panel plan"><h2>Today's training</h2>{plan.map(([t, to, d, ok]) => <Link key={t} to={to} className="todo"><span aria-hidden="true" className={ok ? 'box on' : 'box'}>{ok && <Icon n="tick" />}</span><span className="grow"><b>{t}</b><br /><span className="mute small">{d}</span></span></Link>)}</div><Goal /></div>{c && <Link to="/puzzles/daily" style={{ textDecoration: 'none' }} className="stack"><div style={{ pointerEvents: 'none' }}><Board fen={c.fen()} flip={c.turn() === 'b'} label="Puzzle of the day" /></div><p className="center mute">{c.turn() === 'w' ? 'White' : 'Black'} to move. Can you see it? No pressure.</p></Link>}</div>
+    {g.length > 0 ? <section className="stack"><div className="row between"><h2>Recent games</h2><Link to="/games">All games</Link></div><GameRows list={g.slice(0, 5)} /></section> : <div className="panel row between"><p>Already play somewhere else? Bring your games over. Every review is free, even the embarrassing ones.</p><Link className="btn" to="/games">Import games</Link></div>}
+    <footer className="foot"><p>Made by <a href="https://github.com/Avilash2001" target="_blank" rel="noreferrer">Avilash</a>, so I can play as much as I want. No paywalls. No limits. No ads.</p><Premium /></footer></div>;
+}

@@ -1,0 +1,7 @@
+// Quick sanity check that review labels behave: runs one classic through the real review code with Stockfish.
+import { Chess } from 'chess.js'; import { sf } from './sf.mjs'; import { parseInfo } from '../src/lib/engine.ts'; import { assemble } from '../src/lib/review.ts'; import { CLASSICS } from '../src/content/classics.ts';
+const names = JSON.parse((await import('node:fs')).readFileSync('public/data/openings.json')).names; const e = sf(); await e.ask('uci', 'uciok'); e.send('setoption name MultiPV value 2');
+const g = CLASSICS.find(c => c.id === (process.argv[2] ?? 'opera')), c = new Chess(); c.loadPgn(g.pgn); const h = c.history({ verbose: true }), fens = [h[0].before, ...h.map(m => m.after)], evs = [];
+for (const f of fens) { const x = new Chess(f); if (x.isCheckmate()) { evs.push([{ cp: null, mate: x.turn() === 'w' ? -0.5 : 0.5, pv: [], depth: 0 }]); continue; } e.send('position fen ' + f); const o = await e.ask('go depth 12', 'bestmove'); const l = []; for (const t of o) { const p = parseInfo(t, x.turn() === 'w'); if (p) l[p.idx] = p.line; } evs.push(l.filter(Boolean)); }
+const r = assemble(fens, h.map(m => m.san), h.map(m => m.lan), evs, 12, f => names[f.split(' ').slice(0, 4).join(' ')]?.[1]);
+r.moves.forEach((m, i) => console.log(String(Math.floor(i / 2) + 1).padStart(2) + (i % 2 ? '…' : '.'), m.san.padEnd(7), m.cls.padEnd(11), String(m.loss).padStart(5), m.text)); console.log('white', r.w, 'black', r.b); e.quit(); process.exit(0);

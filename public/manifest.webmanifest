@@ -1,0 +1,1 @@
+{ "name": "Open File", "short_name": "Open File", "start_url": "/", "display": "standalone", "background_color": "#10161e", "theme_color": "#10161e", "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }] }

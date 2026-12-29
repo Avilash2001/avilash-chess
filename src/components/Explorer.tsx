@@ -1,0 +1,9 @@
+import { useEffect, useState } from 'react';
+import { epd, explorer, openings } from '../lib/data';
+import type { Stat } from '../lib/data';
+export default function Explorer({ fen, onPlay }: { fen: string; onPlay: (san: string) => void }) {
+  const [st, set] = useState<{ rows: Stat[]; name?: [string, string]; games: number } | null>(null), [err, setErr] = useState(false);
+  useEffect(() => { let on = true; Promise.all([explorer(), openings()]).then(([e, o]) => on && set({ rows: e.positions[epd(fen)] ?? [], name: o.names[epd(fen)], games: e.games })).catch(() => on && setErr(true)); return () => { on = false; }; }, [fen]);
+  if (err) return <p className="err">The opening data could not be loaded.</p>; if (!st) return <p className="mute">Loading openings…</p>; const tot = st.rows.reduce((n, r) => n + r[1] + r[2] + r[3], 0);
+  return <div className="stack" style={{ gap: 8 }}>{st.name && <p><b>{st.name[1]}</b> <span className="mute">{st.name[0]}</span></p>}{st.rows.length ? <><div className="scroll"><table className="table"><thead><tr><th>Move</th><th>Games</th><th>White wins, draw, Black wins</th></tr></thead><tbody>{st.rows.map(([s, w, d, b]) => { const n = w + d + b, pc = (x: number) => Math.round((100 * x) / n); return <tr key={s}><td><button className="btn sm" onClick={() => onPlay(s)}>{s}</button></td><td className="num">{n.toLocaleString()} <span className="mute small">{Math.round((100 * n) / tot)}%</span></td><td><div className="wdl" title={`${pc(w)}% / ${pc(d)}% / ${pc(b)}%`}>{[w, d, b].map((x, i) => <i key={i} style={{ width: `${(100 * x) / n}%` }}>{pc(x) >= 14 ? `${pc(x)}%` : ''}</i>)}</div></td></tr>; })}</tbody></table></div><p className="mute small">From {st.games.toLocaleString()} Lichess games between players rated 1800 and up.</p></> : <p className="mute">This position is outside the opening data. Use the engine from here.</p>}</div>;
+}

@@ -1,0 +1,34 @@
+{
+  "name": "avilash-chess",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "data:puzzles": "node scripts/build-puzzles.mjs",
+    "data:openings": "node scripts/build-openings.mjs",
+    "check:sounds": "node scripts/check-sounds.mjs",
+    "check:lessons": "node scripts/check-lessons.mjs lessons",
+    "check:drills": "node scripts/check-lessons.mjs drills",
+    "check:lines": "node scripts/check-lessons.mjs lines"
+  },
+  "dependencies": {
+    "@fontsource-variable/fraunces": "^6.0.2",
+    "@fontsource-variable/inter": "^6.0.1",
+    "chess.js": "^1.4.0",
+    "peerjs": "^1.5.5",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^7.18.8",
+    "stockfish": "^19.0.2"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.33",
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^6.4.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}
