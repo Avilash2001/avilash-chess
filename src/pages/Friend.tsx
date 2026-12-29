@@ -7,7 +7,7 @@ import { newCode, openRoom } from '../lib/peer';
 import type { Room, Status } from '../lib/peer';
 import { initial, toFen, VARIANTS } from '../lib/variant';
 import type { Color, VariantId } from '../lib/variant';
-import { get } from '../lib/store';
+import { Named, publicName, YourName } from '../components/Named';
 import { play } from '../lib/sound';
 interface Cfg { variant: VariantId; tc: string; host: Color; no: number; fen: string }
 interface Save { cfg: Cfg; moves: string[]; clock?: { w: number; b: number }; over?: boolean; host: boolean; at?: number }
@@ -17,18 +17,18 @@ const running = (s: Save) => { if (!s.clock || !s.at || s.over || !s.moves.lengt
 const keep = (c: string, s: Save) => sessionStorage.setItem(key(c), JSON.stringify(s)); const rnd = (): Color => (Math.random() < 0.5 ? 'w' : 'b');
 export default function Friend() {
   const { code } = useParams(), nav = useNavigate(), [v, setV] = useState<VariantId>('standard'), [tc, setTc] = useState('10+0'), [side, setSide] = useState<Color | 'r'>('r');
-  if (code) return <RoomView key={code} code={code.toLowerCase().replace(/[^a-z0-9]/g, '')} />;
+  if (code) { const id = code.toLowerCase().replace(/[^a-z0-9]/g, ''), room = <RoomView key={id} code={id} />; return load(id) ? room : <Named key={id} title="A friend is waiting to play you" join="Join the game">{room}</Named>; }
   const make = () => { const c = newCode(); keep(c, { cfg: { variant: v, tc, host: side === 'r' ? rnd() : side, no: 1, fen: toFen(initial(v)) }, moves: [], host: true }); nav(`/friend/${c}`); };
-  return <div className="page"><div className="head"><div><h1>Play a friend</h1><p>Create a game, send the link, and it starts when they open it. No accounts, no app, no excuses.</p></div></div><div className="panel stack" style={{ maxWidth: 780 }}><h3>Game</h3><Seg label="Variant" value={v} onChange={setV} options={[['standard', 'Standard'], ...VARIANTS.map(x => [x.id, x.name] as [VariantId, string])]} />{v !== 'standard' && <p className="mute small">{VARIANTS.find(x => x.id === v)?.blurb}</p>}<h3>Time</h3><TcPicker value={tc} onChange={setTc} /><h3>Your colour</h3><Seg label="Colour" value={side} onChange={setSide} options={[['w', 'White'], ['r', 'Random'], ['b', 'Black']]} /><button className="btn pri" onClick={make}>Create link</button></div></div>;
+  return <div className="page"><div className="head"><div><h1>Play a friend</h1><p>Create a game, send the link, and it starts when they open it. No accounts, no app, no excuses.</p></div></div><div className="panel stack" style={{ maxWidth: 780 }}><h3>Game</h3><Seg label="Variant" value={v} onChange={setV} options={[['standard', 'Standard'], ...VARIANTS.map(x => [x.id, x.name] as [VariantId, string])]} />{v !== 'standard' && <p className="mute small">{VARIANTS.find(x => x.id === v)?.blurb}</p>}<h3>Time</h3><TcPicker value={tc} onChange={setTc} /><h3>Your colour</h3><Seg label="Colour" value={side} onChange={setSide} options={[['w', 'White'], ['r', 'Random'], ['b', 'Black']]} /><YourName /><button className="btn pri" onClick={make}>Create link</button></div></div>;
 }
 function RoomView({ code }: { code: string }) {
   const nav = useNavigate(), first = useRef(load(code)), host = !!first.current?.host, [status, setStatus] = useState<Status>('starting'), [why, setWhy] = useState(''), [foe, setFoe] = useState('Friend'), [full, setFull] = useState(false), [setup, setSetup] = useState<VSetup | null>(null), [chat, setChat] = useState<{ me: boolean; t: string }[]>([]), [text, setText] = useState(''), [again, setAgain] = useState<'' | 'me' | 'them'>('');
   const st = useRef<Save | null>(first.current), room = useRef<Room | null>(null), inbox = useRef<((m: any) => void) | null>(null), ag = useRef(again); ag.current = again; const me = (c: Cfg): Color => (host ? c.host : c.host === 'w' ? 'b' : 'w');
   const open = (s: Save, tag = '') => { st.current = s; keep(code, s); setSetup({ variant: s.cfg.variant, mode: 'peer', me: me(s.cfg), tc: s.cfg.tc, fen: s.cfg.variant === 'standard' ? undefined : s.cfg.fen, start: s.moves, clock: running(s), key: `${s.cfg.no}-${tag}` }); };
-  const sync = () => room.current?.send({ t: 'sync', cfg: st.current!.cfg, moves: st.current!.moves, clock: running(st.current!), name: get().settings.name });
+  const sync = () => room.current?.send({ t: 'sync', cfg: st.current!.cfg, moves: st.current!.moves, clock: running(st.current!), name: publicName() });
   const next = () => { const c = st.current!.cfg; setAgain(''); open({ cfg: { ...c, no: c.no + 1, host: c.host === 'w' ? 'b' : 'w', fen: toFen(initial(c.variant)) }, moves: [], host: true }, 'new'); sync(); };
   useEffect(() => {
-    const r = openRoom(code, host, { status: (s, w) => { setStatus(s); setWhy(w ?? ''); if (s === 'connected') { r.send({ t: 'hello', name: get().settings.name, moves: st.current?.moves ?? [], no: st.current?.cfg.no ?? 0 }); play('join'); } else if (s === 'lost' && st.current?.moves.length) play('gone'); }, message: m => {
+    const r = openRoom(code, host, { status: (s, w) => { setStatus(s); setWhy(w ?? ''); if (s === 'connected') { r.send({ t: 'hello', name: publicName(), moves: st.current?.moves ?? [], no: st.current?.cfg.no ?? 0 }); play('join'); } else if (s === 'lost' && st.current?.moves.length) play('gone'); }, message: m => {
       if (!m || typeof m !== 'object') return;
       if (m.name) setFoe(String(m.name).slice(0, 24));
       if (m.t === 'full') { setFull(true); r.close(); }

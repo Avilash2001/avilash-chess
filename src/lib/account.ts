@@ -1,15 +1,16 @@
 // Optional accounts. Nothing here runs, loads or contacts a server until someone signs in or opens the sign-in form.
 import { useSyncExternalStore } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { applyGames, clearLocal, gamesLoaded, get, getGames, onLocalChange, replaceState, repair } from './store';
+import { applyGames, clearLocal, gamesLoaded, get, getGames, onLocalChange, replaceState, repair, setSetting } from './store';
+import { nameFromEmail } from './name';
 import type { Game, State } from './store';
 import { newMeta, pending, syncOnce } from './sync';
 import type { Meta, Remote } from './sync';
 // The publishable key is meant to be public. Row level security is what keeps players apart.
 const URL = import.meta.env.VITE_SUPABASE_URL ?? 'https://akbewrzcdxtknkucjszw.supabase.co', KEY = import.meta.env.VITE_SUPABASE_KEY ?? 'sb_publishable_V3OcJGTfweQBKQEBgt11aA_JAzbElv7';
 const AUTH = 'kingside-auth', META = 'kingside-sync';
-export interface Account { email: string | null; status: 'guest' | 'starting' | 'saving' | 'saved' | 'waiting'; note: string }
-let acc: Account = { email: null, status: localStorage.getItem(AUTH) ? 'starting' : 'guest', note: '' }; const subs = new Set<() => void>();
+export interface Account { email: string | null; status: 'guest' | 'starting' | 'saving' | 'saved' | 'waiting'; note: string; /** Set when a nameless account was just given a name without the player watching. */ named: string }
+let acc: Account = { email: null, status: localStorage.getItem(AUTH) ? 'starting' : 'guest', note: '', named: '' }; const subs = new Set<() => void>();
 const set = (p: Partial<Account>) => { acc = { ...acc, ...p }; subs.forEach(f => f()); };
 export const useAccount = () => useSyncExternalStore(cb => { subs.add(cb); return () => { subs.delete(cb); }; }, () => acc);
 
@@ -58,10 +59,13 @@ onLocalChange({
 const wake = () => { if (meta && acc.email) void sync(); };
 window.addEventListener('online', wake); document.addEventListener('visibilitychange', wake);
 
-async function link(uid: string, email: string) {
+/** Joins this device to an account. Returns the name it had to make up, if the player had none anywhere. */
+async function link(uid: string, email: string): Promise<string> {
   await gamesLoaded;
   if (meta?.uid !== uid) { const other = !!meta; meta = null; if (other) await clearLocal(); meta = newMeta(uid); meta.games = getGames().slice(0, 2500).map(g => g.id); saveMeta(); }
-  set({ email, status: 'saving', note: '' }); await sync();
+  set({ email, status: 'saving', note: '' });
+  // Only once the account has answered: a name may be waiting there, and must not be written over.
+  if (!(await sync()) || get().settings.name) return ''; const name = nameFromEmail(email); setSetting({ name }); void sync(); return name;
 }
 const plain = (e: { message: string; code?: string; status?: number }) => {
   const by: Record<string, string> = { invalid_credentials: 'That email and password do not match an account.', user_already_exists: 'There is already an account with that email. Sign in instead.', email_exists: 'There is already an account with that email. Sign in instead.', weak_password: 'Choose a longer or less common password.', email_address_invalid: 'That email address does not look right.', validation_failed: 'That email address does not look right.', over_request_rate_limit: 'Too many attempts. Wait a minute and try again.', same_password: 'That is already your password.', signup_disabled: 'New accounts are closed at the moment.' };
@@ -71,7 +75,7 @@ const reach = () => client().catch(() => { throw plain({ message: '' }); });
 export async function enter(kind: 'in' | 'up', email: string, password: string) {
   const c = await reach(), { data, error } = kind === 'up' ? await c.auth.signUp({ email, password }) : await c.auth.signInWithPassword({ email, password });
   if (error) throw plain(error); if (!data.session || !data.user) throw new Error('Check your inbox to confirm your email, then sign in.');
-  await link(data.user.id, data.user.email ?? email);
+  return link(data.user.id, data.user.email ?? email);
 }
 /** Leaves nothing personal on the device. Returns false, and changes nothing, when unsaved progress would be lost. */
 export async function leave(force = false): Promise<boolean> {
@@ -85,7 +89,7 @@ export async function deleteAccount() { const c = await reach(), { error } = awa
 if (acc.status === 'starting') void (async () => {
   try {
     const c = await client(), { data, error } = await c.auth.getSession();
-    if (data.session) return await link(data.session.user.id, data.session.user.email ?? '');
+    if (data.session) { const named = await link(data.session.user.id, data.session.user.email ?? ''); if (named) set({ named }); return; }
     if (error) throw error; set({ email: null, status: 'guest' });
   } catch { set({ status: 'guest', note: 'You could not be signed in just now. Your progress is safe on this device.' }); }
 })();
