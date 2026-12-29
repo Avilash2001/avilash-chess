@@ -23,6 +23,7 @@ const FEN = 'r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3',
   battle: ['/puzzles/battle/abcdefgh2345?from=Ada', /^Ada challenges you/, '/_pages/battle.html'],
   puzzle: [`/puzzles/train?id=${one[0]}&r=${one[3]}`, /^Can you solve this\? (White|Black) to move/, '/_pages/train.html'],
   position: [`/analysis?fen=${encodeURIComponent(FEN)}`, /^What would you play\? Black to move/, '/_pages/analysis.html'],
+  bot: ['/play?bot=meridian', /^Can you beat Meridian\? \(3200\)/, '/_pages/play.html'],
 };
 const tests = {
   'a tag goes on and comes off again': () => { for (const s of SURFACES) for (const p of ['/play', '/friend/abc?from=Ada%20B', '/a?x=1&y=2#z']) { const t = tag(p, s), u = new URL(t, SITE); assert.equal(arrival(u.search), s); assert.equal(u.pathname + untag(u.search) + u.hash, p); } assert.equal(untag('?via=x'), ''); assert.equal(untag('?a=1&via&b=2'), '?a=1&b=2'); assert.equal(untag('?viaduct=1'), '?viaduct=1'); },

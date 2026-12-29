@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import VGame, { variantName } from './VGame';
+import VGame from './VGame';
 import type { End, Link as Wire, VSetup } from './VGame';
 import { copy, Icon, Seg, TcPicker, toast } from '../components/ui';
 import { Away, Ended, OneTab, useLong } from '../components/Room';
@@ -8,7 +8,7 @@ import { cleanCode, ranOut, shelf } from '../lib/rooms';
 import type { Kept } from '../lib/rooms';
 import { newCode, openRoom } from '../lib/peer';
 import type { Room, Status } from '../lib/peer';
-import { initial, toFen, VARIANTS } from '../lib/variant';
+import { initial, toFen, variantName, VARIANTS } from '../lib/variant';
 import type { Color, VariantId } from '../lib/variant';
 import { Named, publicName, YourName } from '../components/Named';
 import { invite, inviter } from '../lib/name';

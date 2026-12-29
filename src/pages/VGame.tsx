@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import Board, { pieceUrl } from '../components/Board';
 import type { Dests } from '../components/Board';
 import { Modal, MoveList, NavBar, parseTc, Player, useClock } from '../components/ui';
-import { commit, decode, encode, inCheck, initial, moves, parse, result, san, sqIndex, sqName, toFen, VARIANTS, visible } from '../lib/variant';
+import { commit, decode, encode, inCheck, initial, moves, parse, result, san, sqIndex, sqName, toFen, variantName, VARIANTS, visible } from '../lib/variant';
 import type { Color, VariantId, VMove, VState } from '../lib/variant';
 import { active, rate, saveGames, uid, useStore } from '../lib/store';
 import type { Game } from '../lib/store';
@@ -18,7 +18,6 @@ import type { Arrow } from '../components/Board'; import { VoiceMoves } from '..
 export type End = { winner: Color | null; reason: string };
 export interface Link { send: (m: any) => void; online: boolean; foe: string; inbox: { current: ((m: any) => void) | null } }
 export interface VSetup { variant: VariantId; mode: 'ai' | 'local' | 'peer'; me: Color; tc: string; level?: number; fen?: string; start?: string[]; clock?: { w: number; b: number }; key: string; /** Already over: shown as it ended, and not saved a second time. */ end?: End; gid?: string; /** Ended while this player was away. */ late?: End }
-export const variantName = (v: string) => (v === 'standard' ? 'Standard' : VARIANTS.find(x => x.id === v)?.name ?? v);
 export default function VGame({ setup, link, onExit, again, onState, aside }: { setup: VSetup; link?: Link; onExit: () => void; again: () => void; onState?: (moves: string[], fen: string, clock: { w: number; b: number }, end: End | null, gid?: string) => void; aside?: ReactNode }) {
   const nav = useNavigate(), set = useStore(s => s.settings), { variant, mode } = setup, { min, inc } = parseTc(setup.tc);
   const [hist, setHist] = useState<{ s: VState; san: string; code: string; last: string[] }[]>(() => { let s = setup.fen ? parse(setup.fen, variant) : initial(variant); const h = [{ s, san: '', code: '', last: [] as string[] }]; for (const t of setup.start ?? []) { const m = decode(s, t); if (!m) break; const sn = san(s, m); s = commit(s, m); h.push({ s, san: sn, code: t, last: m.drop ? [sqName(m.to)] : [sqName(m.from), sqName(m.to)] }); } return h; });

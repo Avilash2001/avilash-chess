@@ -1,6 +1,6 @@
 // Every page has its own words and picture, and the built files carry them. Run after a build.
-import assert from 'node:assert/strict'; import { existsSync, readFileSync } from 'node:fs'; import { LOST, PAGES, SHARED, pageFor } from '../src/content/pages.ts';
-const all = [...PAGES, ...SHARED, LOST], seen = new Set(), routed = { '/': 'index.html', '/analysis': '_pages/analysis.html', '/puzzles/train': '_pages/train.html' };
+import assert from 'node:assert/strict'; import { existsSync, readFileSync } from 'node:fs'; import { LOST, PAGES, SHARED, pageFor } from '../src/content/pages.ts'; import { BOTS } from '../src/content/bots.ts'; import { DARES } from '../api/_bots.js';
+const all = [...PAGES, ...SHARED, LOST], seen = new Set(), routed = { '/': 'index.html', '/analysis': '_pages/analysis.html', '/puzzles/train': '_pages/train.html', '/play': '_pages/play.html' };
 for (const p of all) { for (const k of ['title', 'about', 'card']) { assert(p[k], `${p.path} has no ${k}`); assert(!seen.has(k + p[k]), `${p.path} repeats the ${k} "${p[k]}"`); seen.add(k + p[k]); } assert(p.about.length <= 156, `${p.path}: description is ${p.about.length} long`); assert(existsSync(`public/og/${p.card}.png`), `no preview picture for ${p.path}: run node scripts/build-cards.mjs ${p.card}`); }
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 for (const p of PAGES) { const f = `dist/${routed[p.path] ?? p.path.slice(1) + '/index.html'}`, h = readFileSync(f, 'utf8'); assert(h.includes(`<title>${esc(p.title)}</title>`), f); assert(h.includes(`og/${p.card}.png`), f); assert.equal(h.match(/<title>/g).length, 1, f); assert(h.includes('/assets/index-'), f); for (const j of h.matchAll(/ld\+json">(.*?)<\/script>/g)) JSON.parse(j[1]); }
@@ -8,4 +8,6 @@ const map = readFileSync('dist/sitemap.xml', 'utf8'); for (const p of PAGES) ass
 // Every route in the app must have words of its own, or it would be served as "not found".
 const routes = [...readFileSync('src/main.tsx', 'utf8').matchAll(/<Route path="([^"*]+)"/g)].map(m => m[1]), rewrites = JSON.parse(readFileSync('vercel.json', 'utf8')).rewrites.map(r => r.source);
 for (const r of routes) { const open = r.replace(/\/:\w+\?$/, ''); if (!r.includes(':') || r.endsWith('?')) assert(pageFor(open) !== LOST, `${open} is not in src/content/pages.ts`); if (r.includes(':')) assert(PAGES.some(p => p.path.startsWith(open.replace(/:\w+$/, '')) && p.path !== open) || rewrites.some(w => w.split('/:')[0] === r.split('/:')[0]), `${r} is neither listed nor rewritten`); }
+// A link to a bot has a preview of its own, and the server's short list of bots says the same as the site's.
+assert.deepEqual(DARES, Object.fromEntries(BOTS.map(b => [b.id, [b.name, b.shown ?? b.elo, b.line]])), 'api/_bots.js is out of date'); for (const b of BOTS) assert(existsSync(`public/og/bot-${b.id}.png`), `no preview picture for ${b.name}: run node scripts/build-cards.mjs bot-${b.id}`);
 console.log(`${all.length} pages, ${routes.length} routes: all introduced`);

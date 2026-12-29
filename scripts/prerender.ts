@@ -6,8 +6,8 @@ import { LOST, PAGES, SHARED } from '../src/content/pages.ts';
 import type { Page } from '../src/content/pages.ts';
 import { MAKER, REPO, SITE } from '../src/lib/links.ts';
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-/** These two also answer to ?fen= and ?id= with a picture of the position, so vercel.json decides which file to send. */
-const ROUTED: Record<string, string> = { '/analysis': 'analysis', '/puzzles/train': 'train' };
+/** These also answer to ?fen=, ?id= and ?bot= with a preview of their own, so vercel.json decides which file to send. */
+const ROUTED: Record<string, string> = { '/analysis': 'analysis', '/puzzles/train': 'train', '/play': 'play' };
 function data(p: Page) {
   const crumbs = p.path.split('/').filter(Boolean).map((_, i, a) => '/' + a.slice(0, i + 1).join('/')).filter(x => PAGES.some(q => q.path === x)).map(x => PAGES.find(q => q.path === x)!), list: object[] = [];
   if (p.path === '/') list.push({ '@type': 'WebSite', name: 'Kingside', url: SITE + '/', description: p.about }, { '@type': 'WebApplication', name: 'Kingside', url: SITE + '/', applicationCategory: 'GameApplication', operatingSystem: 'Any', browserRequirements: 'A modern browser', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, author: { '@type': 'Person', name: 'Avilash', url: MAKER }, sameAs: [REPO] });

@@ -220,3 +220,4 @@ export function search(s: VState, ms: number, maxDepth: number): VMove | null {
   for (let d = 1; d <= maxDepth && !out; d++) { let a = -1e9, cur: VMove | null = null; for (const m of order(s, root, best)) { const v = -neg(play(s, m), d - 1, -1e9, -a, 1) + (d === 1 ? Math.random() * 8 : 0); if (out) break; if (v > a) { a = v; cur = m; } } if (cur && !out) best = cur; }
   return best;
 }
+export const variantName = (v: string) => (v === 'standard' ? 'Standard' : VARIANTS.find(x => x.id === v)?.name ?? v);

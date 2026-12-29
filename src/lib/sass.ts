@@ -19,6 +19,8 @@ export const QUOTES: readonly [string, string][] = [
   ['Behind every great blunder is a pop-up offering to explain it for a monthly fee.', 'Me, closing the pop-up'],
   ['They put the lesson behind a wall. I brought a rook.', 'Me, dramatically'],
 ];
+/** For somebody who has never been here: what this is, in one breath. */
+export const PITCH = ['Play bots or a friend, solve puzzles, take lessons and have every game reviewed. It is all free, and none of it wants your email address.'];
 /** Lines for places where another site would show a price. Each one is about something Chess.com really does sell. */
 export const TOLL = {
   puzzle: ['This is usually where a pop-up asks for your card.', 'On Chess.com, you might be out of free ones by now.', 'You may have noticed that nothing has locked. That is the feature.', 'Next one is free. So is the one after that. I could go on. So can you.', 'No crown icon appeared. Take your time.'],

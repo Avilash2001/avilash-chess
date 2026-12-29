@@ -63,6 +63,21 @@
       "destination": "/api/share?page=battle"
     },
     {
+      "source": "/play",
+      "has": [
+        {
+          "type": "query",
+          "key": "bot"
+        },
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(facebookexternalhit|Facebot|Twitterbot|Slackbot|Discordbot|WhatsApp|TelegramBot|LinkedInBot|Pinterestbot|redditbot|SkypeUriPreview|Embedly|Iframely|Mastodon|Bluesky|Applebot).*"
+        }
+      ],
+      "destination": "/api/share?page=bot"
+    },
+    {
       "source": "/analysis",
       "destination": "/_pages/analysis.html"
     },
@@ -81,6 +96,10 @@
     {
       "source": "/review/:id",
       "destination": "/_pages/review.html"
+    },
+    {
+      "source": "/play",
+      "destination": "/_pages/play.html"
     }
   ],
   "headers": [
