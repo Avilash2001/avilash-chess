@@ -8,11 +8,12 @@ const ANON = 'kingside-anonymous', anonymous = () => session.getItem(ANON) === '
 /** What the other player is told. Never the email address. */
 export const publicName = () => get().settings.name || 'Guest';
 /** Whether somebody who came by link may go in. People with a name walk straight through; anybody else is asked once, and later changes never throw anyone out of a game. */
-export function useDoor(ask: boolean) { const name = useStore(s => s.settings.name), [anon, setAnon] = useState(anonymous), inside = useRef(!ask); if (name || anon) inside.current = true; return { open: inside.current, stay: () => { session.setItem(ANON, '1'); setAnon(true); } }; }
+export function useDoor(ask: boolean, kind: 'game' | 'battle') { const name = useStore(s => s.settings.name), [anon, setAnon] = useState(anonymous), inside = useRef(!ask); if (name || anon) inside.current = true;
+  useEffect(() => { if (!ask) return; track('invite_opened', { kind }); if (inside.current) track('invite_joined', { kind, name: 'known' }); }, []); return { open: inside.current, stay: () => { session.setItem(ANON, '1'); setAnon(true); } }; }
 /** Stands at the door of a shared link. The connection is made behind it, so the game is ready when they knock. */
 export function Door({ title, join, from, kind, ready, stay }: { title: string; join: string; from: string; kind: 'game' | 'battle'; /** The host is already there. */ ready: boolean; stay: () => void }) {
   const a = useAccount(), [v, setV] = useState(''), [err, setErr] = useState(''), [slow, setSlow] = useState(false), id = useId();
-  useEffect(() => { const t = setTimeout(() => setSlow(true), 5000); return () => clearTimeout(t); }, []); useEffect(() => { track('invite_opened', { kind }); }, []);
+  useEffect(() => { const t = setTimeout(() => setSlow(true), 5000); return () => clearTimeout(t); }, []);
   if (!slow && (a.status === 'starting' || a.status === 'saving')) return <div className="page solo"><p className="mute" role="status">Finding your name…</p></div>;
   const go = () => { const n = tidy(v); if (!n) return setErr('Type a name, or stay anonymous.'); setSetting({ name: n }); track('invite_joined', { kind, name: 'given' }); };
   return <div className="page solo" style={{ maxWidth: 480 }}><h1>{title}</h1><p className="sub">{ready && `${from || 'Your friend'} is at the board already. `}What should {from || 'they'} call you?</p>

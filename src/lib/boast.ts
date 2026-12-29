@@ -1,5 +1,5 @@
 // What goes along with a shared link. Written to be sent by the player, so it is in their voice, names nobody, and gives no solutions away.
-import { numberOf, row } from './daily';
+import { numberOf, row, utcDay } from './daily';
 import type { Climb } from './daily';
 import { climbLine, verdict } from './sass';
 import { get } from './store';
@@ -14,8 +14,8 @@ export const beat = (bot: string, rating: string | number, moves: number, said: 
 export const wilted = (bot: string, shown: string, moves: number, said: string) => lines(`I lost to a houseplant ${inMoves(moves)}.`, dry() && !!said && `“${said}”`, `${bot} is ${shown} tall. Your turn:`);
 export const rushed = (mode: string, log: { ok: boolean }[]) => lines(`${log.filter(l => l.ok).length} puzzles in ${{ '3': 'three minutes', '5': 'five minutes' }[mode] ?? 'one run, no clock'}.`, marks(log), dry() ? 'Go on, make me look slow:' : 'Can you beat it?');
 export const battled = (mine: number, theirs: number) => lines(mine === theirs ? `A puzzle battle, and a tie at ${mine}.` : `${mine > theirs ? 'I won' : 'I lost'} a puzzle battle, ${mine} to ${theirs}.`, 'Three minutes, three misses. Try it yourself:');
-export const played = (result: 'won' | 'lost' | 'drew', how: string, moves: number, variant: string) => lines(`I ${result} a game${variant ? ` of ${variant}` : ''} against a friend ${inMoves(moves)}, ${how === 'time' ? 'on time' : how === 'draw agreed' ? 'by agreement' : `by ${how}`}.`, variant ? 'It is an odd kind of chess. Try it:' : 'Here is every move, with opinions:');
-export const climbed = (day: string, c: Climb) => lines(`The daily chess climb, no. ${numberOf(day)}`, row(c), climbLine(c, true), 'The same five puzzles for everybody today:');
+export const played = (result: 'won' | 'lost' | 'drew', how: string, moves: number, variant: string) => lines(`I ${result} a game${variant ? ` of ${variant}` : ''} against a friend ${inMoves(moves)}, ${how === 'time' ? 'on time' : how === 'draw agreed' ? 'by agreement' : `by ${how}`}.`, variant ? 'It is an odd kind of chess. Try it:' : dry() ? 'Here is every move, with opinions:' : 'Every move, explained:');
+export const climbed = (day: string, c: Climb) => lines(`The daily chess climb, no. ${numberOf(day)}`, row(c), climbLine(c, true), day === utcDay() ? 'The same five puzzles for everybody today:' : 'There are five new ones today:');
 export const puzzle = (side: string, rating: number) => lines(`${side} to move. Can you see it? It is rated ${rating}.`);
 export const position = (side: string) => lines(`${side} to move. What would you play?`);
 /** The numbers are the ones on the page, and the verdict too when the site is allowed an opinion. */

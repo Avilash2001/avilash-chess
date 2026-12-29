@@ -23,7 +23,9 @@ export function unpack(text) {
   let b; try { b = [...atob(text.replace(/-/g, '+').replace(/_/g, '/'))].map(x => x.charCodeAt(0)); } catch { no(); }
   const last = b.pop(); if (b[0] !== VERSION || sum(b) !== last || b[1] > 31) no(); let i = 7, fen, c;
   if (b[1] & 16) { const n = b[i++]; if (!n || n > 100) no(); fen = String.fromCharCode(...b.slice(i, i + n)); i += n; }
-  try { c = fen ? new Chess(fen) : new Chess(); } catch { no(); } const at = b.slice(i); if (!at.length || at.length > LONGEST) no(); const sans = [];
+  try { c = fen ? new Chess(fen) : new Chess(); } catch { no(); }
+  if (fen) { const foe = c.turn() === 'w' ? 'b' : 'w', k = c.findPiece({ type: 'k', color: foe })[0]; if (!k || c.isAttacked(k, c.turn())) no(); } // nobody can be about to take a king
+  const at = b.slice(i); if (!at.length || at.length > LONGEST) no(); const sans = [];
   for (const k of at) { const u = legal(c)[k]; if (!u) no(); sans.push(step(c, u).san); }
   // The board knows better than the link how a game ended.
   const mate = c.isCheckmate(), dead = c.isStalemate(), result = mate ? (c.turn() === 'w' ? '0-1' : '1-0') : dead ? '1/2-1/2' : RESULTS[b[1] & 3], said = ENDS[b[2]] ?? '', end = mate ? 'checkmate' : dead ? 'stalemate' : said === 'checkmate' || said === 'stalemate' ? '' : said;

@@ -2,6 +2,7 @@
 // What a player did is one short word per step, kept under the date in `daily`, next to the plain true and false from when the day had a single puzzle:
 //   "1a 2a 1b x"  solved first try; solved on the second; solved with a hint; came off here
 //   "1a ~1a"      one step done, and one wrong try so far on the next
+//   "+ 1a"        one step done, on a day that already had an old result. The plus goes once the climb is over
 export const STEPS = 5, TRIES = 3;
 /** Rating each step starts from. The first should be within reach of somebody who has just learned the moves. */
 const FROM = [700, 1100, 1500, 1800, 2100], FIRST = Date.UTC(2026, 11, 28), DAY = 864e5, HINTS = 'abc';
@@ -14,9 +15,10 @@ export function placeOf(day: string, step: number): { band: number; nth: number 
 export interface Step { /** Attempts it took, 1 to 3. Zero for the step where the player came off. */ tries: number; hints: number }
 export interface Climb { steps: Step[]; /** Wrong tries and hints so far on the step being tried. */ wrong: number; hints: number }
 export type Day = boolean | string | undefined;
+const bare = (v: string) => v.replace(/^\+ ?/, '');
 export function read(v: Day): Climb {
   const c: Climb = { steps: [], wrong: 0, hints: 0 }; if (typeof v !== 'string') return c;
-  for (const w of v.split(' ')) { const m = /^(~?)([0-3x])([abc]?)$/.exec(w); if (!m || c.steps.length >= STEPS || fell(c)) break; const hints = Math.max(0, HINTS.indexOf(m[3] || 'a')); if (m[1]) { c.wrong = Math.min(TRIES - 1, +m[2] || 0); c.hints = hints; break; } c.steps.push({ tries: m[2] === 'x' ? 0 : Math.max(1, +m[2]), hints }); }
+  for (const w of bare(v).split(' ')) { const m = /^(~?)([0-3x])([abc]?)$/.exec(w); if (!m || c.steps.length >= STEPS || fell(c)) break; const hints = Math.max(0, HINTS.indexOf(m[3] || 'a')); if (m[1]) { c.wrong = Math.min(TRIES - 1, +m[2] || 0); c.hints = hints; break; } c.steps.push({ tries: m[2] === 'x' ? 0 : Math.max(1, +m[2]), hints }); }
   return c;
 }
 export const write = (c: Climb) => [...c.steps.map(s => (s.tries ? s.tries + HINTS[s.hints] : 'x')), ...(over(c) || (!c.wrong && !c.hints) ? [] : [`~${c.wrong}${HINTS[c.hints]}`])].join(' ');
@@ -26,10 +28,17 @@ export const over = (c: Climb) => c.steps.length >= STEPS || fell(c);
 export const height = (c: Climb) => c.steps.filter(s => s.tries).length;
 /** Whether a day counts. A single puzzle from before the climb does, solved or not: the player turned up. */
 export const done = (v: Day) => (typeof v === 'string' ? over(read(v)) : v !== undefined);
-export function climbStreak(daily: Record<string, boolean | string>, day = utcDay()): number { let t = Date.parse(day), n = 0; if (!done(daily[day])) t -= DAY; while (done(daily[utcDay(t)])) { n++; t -= DAY; } return n; }
+/** Whether a day had already been earned by the single puzzle there used to be. */
+const earned = (v: Day) => (typeof v === 'string' ? v[0] === '+' : v !== undefined), onTop = (v: string, old: boolean) => (old && !done(v) ? `+ ${bare(v)}` : bare(v));
+/** What to keep for a day whose climb has moved on. */
+export const stored = (was: Day, c: Climb) => onTop(write(c), earned(was));
+export function climbStreak(daily: Record<string, boolean | string>, day = utcDay()): number { const counts = (d: string) => done(daily[d]) || earned(daily[d]); let t = Date.parse(day), n = 0; if (!counts(day)) t -= DAY; while (counts(utcDay(t))) { n++; t -= DAY; } return n; }
 /** Two devices, one day: whoever got further. Gives the same answer whichever way round it is asked. */
 export function further(a: boolean | string, b: boolean | string): boolean | string {
-  if (typeof a !== 'string' || typeof b !== 'string') return typeof a === 'string' ? a : typeof b === 'string' ? b : a || b;
+  if (typeof a !== 'string' && typeof b !== 'string') return a || b;
+  return onTop(typeof a !== 'string' ? (b as string) : typeof b !== 'string' ? a : better(bare(a), bare(b)), earned(a) || earned(b));
+}
+function better(a: string, b: string): string {
   const rank = (v: string) => { const c = read(v); return [height(c), +over(c), -c.steps.reduce((n, s) => n + s.hints, 0), -c.steps.reduce((n, s) => n + s.tries, 0), c.wrong]; }, x = rank(a), y = rank(b); for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return x[i] > y[i] ? a : b; return a < b ? a : b;
 }
 export type Mark = 'clean' | 'tries' | 'hint' | 'fell' | 'none';

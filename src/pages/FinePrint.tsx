@@ -1,5 +1,6 @@
 import { asked, COUNTER, COUNTING } from '../lib/stats';
 import { REPO, STOCKFISH } from '../lib/links';
+import { sass } from '../lib/sass';
 import type { ReactNode } from 'react';
 import { useEffect } from 'react';
 const out = { target: '_blank', rel: 'noreferrer' };
@@ -10,10 +11,10 @@ function Counting() {
     <p>I count what happens here, not who does it. There are no cookies, and nothing is kept in your browser to recognise you by. A random number is made up when you open the page, so I can tell that a visit went from a link to a game, and it is forgotten when you close it.</p>
     <table className="table"><tbody>
       <tr><td>Pages</td><td className="mute">Which part of the site was opened, on roughly what size of screen, and the name of the site you came from.</td></tr>
-      <tr><td>Chess</td><td className="mute">That a game, puzzle, review or import began or ended, and how it went.</td></tr>
+      <tr><td>Chess</td><td className="mute">That a game, puzzle, review or import began or ended, how it went, and how long a review took.</td></tr>
       <tr><td>Sharing</td><td className="mute">Which share buttons are used, and whether an invitation reached the other player.</td></tr>
-      <tr><td>Buttons</td><td className="mute">That an account was made or signed in to, that a support link was followed, and how often “Upgrade to Premium” gets pressed. I could not resist that one.</td></tr>
-      <tr><td>Trouble</td><td className="mute">When something breaks, what broke.</td></tr>
+      <tr><td>Buttons</td><td className="mute">That an account was made or signed in to, that a support link was followed, and how often “Upgrade to Premium” gets pressed.{sass([' I could not resist that one.'], 0)}</td></tr>
+      <tr><td>Trouble</td><td className="mute">When something breaks, what broke. And how many seconds the engine needed to start.</td></tr>
       <tr><td>Regulars</td><td className="mute">Whether this browser has played here before: today, this week, this month or longer ago. Your own saved progress answers that, and only the answer is sent.</td></tr>
     </tbody></table>
     <p><b>Never sent:</b> your name, usernames, email, messages, invitation codes, moves, games, or anything else you typed.</p>
@@ -38,5 +39,5 @@ function MadeOf() {
 }
 export default function FinePrint() {
   useEffect(() => { const id = location.hash.slice(1); if (id) document.getElementById(id)?.scrollIntoView(); }, []);
-  return <div className="page" style={{ maxWidth: 820 }}><div className="head"><div><h1>The fine print</h1><p>Such as it is. Other sites hide theirs. This is all of mine.</p></div></div><section className="panel stack" id="not-them"><h2>Who this is not</h2><p>This is an independent project. It is not affiliated with, endorsed by or paid for by Chess.com or Lichess. Their names belong to them, and are used here to say whose games you can bring along and whose prices I am complaining about.</p></section><Counting /><MadeOf /></div>;
+  return <div className="page" style={{ maxWidth: 820 }}><div className="head"><div><h1>The fine print</h1><p>{sass(['Such as it is. Other sites hide theirs. This is all of mine.'], 0, 'What this site counts, and what it is made of.')}</p></div></div><section className="panel stack" id="not-them"><h2>Who this is not</h2><p>This is an independent project. It is not affiliated with, endorsed by or paid for by Chess.com or Lichess. Their names belong to them, and are used here to say whose games you can bring along and whose prices I am complaining about.</p></section><Counting /><MadeOf /></div>;
 }

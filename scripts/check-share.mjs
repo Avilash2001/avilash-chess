@@ -35,6 +35,7 @@ const tests = {
     const forty = pack({ ...OPERA, sans: sansOf(CLASSICS[0].pgn) }); assert(forty.length < 70, `${forty.length}`); assert.equal(pack({ sans: Array(LONGEST + 1).fill('e4'), result: '*', end: '', me: null }), null); assert.equal(pack({ sans: ['Ke9'], result: '*', end: '', me: null }), null);
   },
   'a broken link is turned away, never half read': () => {
+    assert.throws(() => unpack(pack({ sans: ['Kd1'], fen: '4k3/4R3/8/8/8/8/8/4K3 w - - 0 1', result: '*' })), 'a king that can be taken'); assert.equal(unpack(pack({ sans: ['Kd1'], fen: '4k3/8/R7/8/8/8/8/4K3 w - - 0 1', result: '*' })).sans[0], 'Kd1');
     const ok = pack(OPERA); for (let i = 0; i < ok.length; i++) assert.throws(() => unpack(ok.slice(0, i))); let read = 0; for (let i = 0; i < ok.length; i++) for (const ch of 'AZz9_-') { if (ok[i] === ch) continue; try { const g = unpack(ok.slice(0, i) + ch + ok.slice(i + 1)); read++; const c = new Chess(); for (const s of g.sans) c.move(s); } catch (e) { assert(e instanceof Error); } } assert(read < 12, `${read} changed links were read as games`);
     for (const x of [undefined, null, '', 'x', '<script>', '%00', 'A'.repeat(5000), ['a'], {}, 'AAAAAAAAAAAAAAAAAAAA']) assert.throws(() => unpack(x)); assert.throws(() => readGame(new URLSearchParams('')));
   },
