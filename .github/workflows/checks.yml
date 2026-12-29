@@ -16,6 +16,7 @@ jobs:
       - run: npm run build
       - run: npm run check:sync
       - run: npm run check:notation
+      - run: npm run check:voice
       - run: npm run check:lines
       - run: npm run check:sounds
       - run: npm run check:pages

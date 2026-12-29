@@ -20,6 +20,7 @@ Short daily sessions (puzzle of the day, a review, a lesson), longer sit-down ga
 
 ## Capabilities and Constraints
 - Play (16 bots, custom strength, coach, friends by link, 8 variants, same device), puzzles, lessons, drills, openings, analysis, game review, import, insights, progress. No existing feature may be removed.
+- Moves can be spoken in any game. This is off by default, uses the browser's own speech recognition, and says plainly that the browser may send the sound to its maker.
 - A notation school teaches newcomers to read moves, and moves are explained in words wherever a move list appears. Beginners are a primary audience.
 - Every feature works without an account. Guests' progress is stored in their own browser.
 - An account is optional (email and password). It adds safe storage and sync across devices. Prompts appear only where something is worth saving and can always be dismissed.

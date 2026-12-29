@@ -9,6 +9,7 @@ A chess site for playing, training and learning, with nothing behind a paywall a
 ## What is in it
 
 - **Play**: 16 bots from 250 to 3200, any custom strength, clocks, premoves, takebacks, hints, draw offers, ratings per time control
+- **Voice moves**: press the microphone in any game and say "knight to f3". Off until you turn it on
 - **Coach**: a full game with a comment on every move, blunder warnings and hints, optionally read aloud
 - **Friends**: send a link and play, with clocks, chat, takebacks, draw offers and rematches
 - **Variants**: Chess960, Crazyhouse, Three-check, King of the Hill, Atomic, Antichess, Horde, Fog of War (bot, friend or same device)
@@ -43,6 +44,7 @@ The Vercel project is connected to this repository, so every push to `main` goes
 - "Confirm email" is off in Supabase, so sign-up is instant. Resetting a forgotten password by email needs an SMTP service connected first.
 - Free Supabase projects pause after about a week of low activity. The site keeps working and says it is waiting to save; restore the project from the Supabase dashboard.
 - Friend games connect the two browsers directly through [PeerJS](https://peerjs.com). Its free public broker makes the introduction, so there is no server to run. A few strict company or mobile networks block this kind of connection. Moves are checked by both browsers, but nothing stops a friend from using an engine.
+- Voice moves use the browser's own speech recognition, which may send the sound to the browser maker's service. It is off by default, and Kingside never receives any sound. Browsers without it do not show the button.
 - Bot ratings are approximate.
 
 ## Link previews and search
@@ -53,6 +55,7 @@ The Vercel project is connected to this repository, so every push to `main` goes
 
     npm run check:sync      # account syncing between two devices and a bad connection
     npm run check:notation  # every move in the notation school, and the plain-English translator
+    npm run check:voice     # spoken moves, including real mishearings
     npm run check:sounds    # level, length and distinctness of every sound effect
     npm run build           # types and production build
     npm run check:lessons   # every lesson solution against Stockfish

@@ -17,5 +17,8 @@ export function moveSound(san: string, o: { from?: string; to?: string; mine?: b
   play(n, hand ? 0 : d, { human: true });
 }
 export const endSound = (score: number | null) => play(score === null || score === 0.5 ? 'draw' : score > 0.5 ? 'win' : 'lose');
-export function speak(t: string) { if (!get().settings.voice || !('speechSynthesis' in window)) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t.replace(/([KQRBN])?([a-h])?x?([a-h][1-8])/g, (_, p, f, s) => `${p ? { K: 'king', Q: 'queen', R: 'rook', B: 'bishop', N: 'knight' }[p as string] : ''} ${f ?? ''} ${s}`)); u.rate = 1.05; speechSynthesis.speak(u); }
+// Whether the coach is speaking right now, for anything that listens and should not hear it.
+let saying: SpeechSynthesisUtterance | null = null, hush = 0; const talkers = new Set<() => void>(); export const talking = () => !!saying; export const onTalk = (f: () => void) => { talkers.add(f); return () => { talkers.delete(f); }; };
+const talk = (u: SpeechSynthesisUtterance | null) => { saying = u; talkers.forEach(f => f()); };
+export function speak(t: string) { if (!get().settings.voice || !('speechSynthesis' in window)) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t.replace(/([KQRBN])?([a-h])?x?([a-h][1-8])/g, (_, p, f, s) => `${p ? { K: 'king', Q: 'queen', R: 'rook', B: 'bishop', N: 'knight' }[p as string] : ''} ${f ?? ''} ${s}`)); u.rate = 1.05; const done = () => { if (saying === u) talk(null); }; u.onend = u.onerror = done; clearTimeout(hush); hush = window.setTimeout(done, 3000 + t.length * 120); /* some browsers forget to say it ended */ talk(u); speechSynthesis.speak(u); }
 export const buzz = (ms: number | number[]) => { if (get().settings.haptics) try { navigator.vibrate?.(ms); } catch { /* unsupported */ } };

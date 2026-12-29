@@ -85,3 +85,7 @@ dialog.sheet{margin:auto 0 0;max-width:none;width:100%;border-width:1px 0 0;padd
 @media(pointer:coarse){.btn.sm{min-height:42px} .btn.sm.icon{width:42px} .seg button{min-height:44px} .moves button{padding:9px 8px} .keys{display:none} .check{min-height:44px} .tree button{padding:5px 8px} .link{min-height:44px}}
 [data-magic=off] :is(.lift i,.waking i,.eyes){animation:none}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+/* spoken moves */
+.unseen{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.voice .btn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)} .voice .btn svg{width:19px;height:19px} .voice .ear{width:9px;height:9px;flex:none;border-radius:50%;background:var(--mark);animation:ear 1.4s ease-in-out infinite alternate} @keyframes ear{to{opacity:.3}}
+.fuse{height:4px;background:var(--panel2);overflow:hidden} .fuse i{display:block;height:100%;background:var(--mark);transform-origin:0 50%;animation:fuse linear both} .fuse.held i{animation-play-state:paused} @keyframes fuse{from{transform:scaleX(0)}}

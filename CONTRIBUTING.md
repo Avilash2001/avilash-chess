@@ -44,6 +44,7 @@ Open http://localhost:5173. That is all. There is no database to set up and ther
        npm run build           # types, production build, search and preview tags
        npm run check:sync      # account syncing
        npm run check:notation  # notation school and the plain-English translator
+       npm run check:voice     # spoken moves
        npm run check:lines     # openings and classic games are legal
        npm run check:lessons   # lesson solutions against Stockfish (slower)
        npm run check:drills    # endgame drills against a tablebase (needs a connection)
