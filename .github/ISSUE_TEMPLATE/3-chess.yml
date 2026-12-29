@@ -1,0 +1,26 @@
+name: The chess is wrong
+description: A lesson, puzzle, opening, review comment or notation page that is mistaken or confusing
+title: "[Chess] "
+labels: [documentation]
+body:
+  - type: input
+    id: where
+    attributes:
+      label: Where is it?
+      placeholder: Lesson "Pins", step 3, or a link
+    validations: { required: true }
+  - type: textarea
+    id: says
+    attributes:
+      label: What does it say or do now?
+    validations: { required: true }
+  - type: textarea
+    id: should
+    attributes:
+      label: What should it say or do?
+      description: If it only confused you, say how. That counts.
+    validations: { required: true }
+  - type: input
+    id: fen
+    attributes:
+      label: Position (FEN), if there is one

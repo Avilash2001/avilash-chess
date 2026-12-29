@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security problem
+    url: https://github.com/Avilash2001/avilash-chess/security/advisories/new
+    about: Please report these privately.
+  - name: How to contribute
+    url: https://github.com/Avilash2001/avilash-chess/blob/main/CONTRIBUTING.md
+    about: Setting up, finding your way around, and sending a change.

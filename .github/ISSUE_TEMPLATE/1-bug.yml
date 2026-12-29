@@ -1,0 +1,52 @@
+name: Something is broken
+description: A button that does nothing, a page that looks wrong, an engine that sulks
+title: "[Bug] "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Thank you for taking the time. The more exactly you can say what happened, the sooner it gets fixed.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: And what did you expect to happen instead?
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can I see it too?
+      placeholder: |
+        1. Go to Play
+        2. Choose Atomic
+        3. ...
+    validations: { required: true }
+  - type: dropdown
+    id: where
+    attributes:
+      label: Which part of the site?
+      options: [Playing a bot or the coach, Playing a friend, Variants, Puzzles, Lessons and drills, Notation school, Openings, Analysis, Game review, Games and import, Insights and progress, Accounts and saving, Look and layout, Sound, Something else]
+    validations: { required: true }
+  - type: input
+    id: link
+    attributes:
+      label: Link to the page
+      placeholder: https://chess.avilash.org/...
+      description: Leave out friend game links. Anyone with the link can join.
+  - type: dropdown
+    id: device
+    attributes:
+      label: What were you using?
+      options: [Computer, Phone, Tablet]
+    validations: { required: true }
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and system
+      placeholder: Safari on iPhone, iOS 26
+    validations: { required: true }
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else?
+      description: Screenshots, a FEN or PGN, or the text of an error. Drag pictures in here. Please check that they do not show your email address.
