@@ -1,27 +1,38 @@
-// Browser-to-browser link for friend games. PeerJS's free broker introduces the two browsers; moves then travel directly.
-import type { DataConnection, Peer as PeerT } from 'peerjs';
+// Browser-to-browser link for friend games. A broker introduces the two browsers; moves then travel directly. PeerJS's free public one is used unless the build names another.
+import type { DataConnection, Peer as PeerT, PeerOptions } from 'peerjs';
 export type Status = 'starting' | 'waiting' | 'connected' | 'lost' | 'error';
+/** Why two browsers are not talking. `away`: nobody has the room open. `asleep`: it is open, but on a phone showing another app. `blocked`: both are there and a network keeps them apart. `broker`: the introduction service does not answer. */
+export type Trouble = 'away' | 'asleep' | 'blocked' | 'broker' | 'offline' | 'browser' | 'reopening';
 export interface Room { send: (m: unknown) => void; close: () => void }
 export { newCode } from './rooms';
 import { seat } from './rooms';
-export function openRoom(code: string, host: boolean, on: { status: (s: Status, why?: string) => void; message: (m: any) => void }): Room {
-  let peer: PeerT | null = null, conn: DataConnection | null = null, dead = false, timer = 0, tries = 0;
+/** Another broker, or other STUN and TURN servers, can be named when the site is built. Everything here ends up in the page, so relay passwords have to be the kind that may be seen. */
+const options = ((): PeerOptions | undefined => {
+  const e = import.meta.env, o: PeerOptions = {};
+  if (e.VITE_PEER_HOST) Object.assign(o, { host: e.VITE_PEER_HOST, port: +(e.VITE_PEER_PORT || 443), path: e.VITE_PEER_PATH || '/', key: e.VITE_PEER_KEY || 'peerjs', secure: e.VITE_PEER_SECURE !== 'false' });
+  if (e.VITE_ICE_SERVERS) try { o.config = { iceServers: JSON.parse(e.VITE_ICE_SERVERS), sdpSemantics: 'unified-plan' }; } catch { console.warn('VITE_ICE_SERVERS is not a JSON list, so the usual servers are used.'); }
+  return Object.keys(o).length ? o : undefined;
+})();
+export function openRoom(code: string, host: boolean, on: { status: (s: Status, why?: Trouble) => void; message: (m: any) => void }): Room {
+  let peer: PeerT | null = null, conn: DataConnection | null = null, dead = false, timer = 0, tries = 0, poked = 0, forget = () => {};
   const id = `openfile-${code}`;
   const whose = (c: DataConnection) => (c.metadata as { seat?: string } | undefined)?.seat;
   const wire = (c: DataConnection) => {
-    // A host whose phone is asleep neither answers nor refuses. Give up on that attempt and make another.
-    if (!host) setTimeout(() => { if (!dead && conn !== c && !c.open) { c.close(); on.status('lost'); retry(); } }, 9000);
+    let given = false;
+    // An answer that never turns into a line means the networks are in the way. No answer at all means a phone that is asleep, which neither answers nor refuses.
+    const giveUp = () => { if (dead || given || conn === c || c.open) return; given = true; const answered = !!c.peerConnection?.remoteDescription; if (host) { if (answered && !conn?.open) on.status('waiting', 'blocked'); return; } c.close(); on.status('lost', answered ? 'blocked' : 'asleep'); retry(); };
+    setTimeout(giveUp, 9000); c.on('error', giveUp); if (!host) forget = () => { given = true; c.close(); };
     c.on('open', () => { const back = !!whose(c) && !!conn && whose(c) === whose(conn); // the same friend, returning before the old line was seen to drop
       if (conn && conn !== c && conn.open && !back) { c.send({ t: 'full' }); setTimeout(() => c.close(), 300); return; } const old = conn; conn = c; tries = 0; clearTimeout(timer); on.status('connected'); if (old && old !== c) old.close(); });
     c.on('data', d => { if (c === conn || !host) on.message(d); });
-    const gone = () => { if (c !== conn || dead) return; conn = null; on.status('lost'); if (!host) retry(); }; c.on('close', gone); c.on('error', gone);
+    const gone = () => { if (c !== conn || dead) return; conn = null; on.status('lost', 'away'); if (!host) retry(); }; c.on('close', gone); c.on('error', gone);
   };
-  const retry = () => { clearTimeout(timer); if (!dead) timer = window.setTimeout(() => { if (peer?.destroyed || peer?.disconnected) { peer?.destroy(); void start(); } else if (!conn && peer) wire(peer.connect(id, { reliable: true, metadata: { seat: seat() } })); }, Math.min(8000, 1500 * ++tries)); };
+  const retry = () => { clearTimeout(timer); if (!dead) timer = window.setTimeout(() => { if (!peer || peer.destroyed || peer.disconnected) { peer?.destroy(); void start(); } else if (!conn) wire(peer.connect(id, { reliable: true, metadata: { seat: seat() } })); }, Math.min(4000, 1500 * ++tries)); };
   const start = async () => {
-    const { Peer } = await import('peerjs'); if (dead) return; peer = host ? new Peer(id) : new Peer();
-    peer.on('open', () => { if (host) on.status(conn?.open ? 'connected' : 'waiting'); else wire(peer!.connect(id, { reliable: true, metadata: { seat: seat() } })); });
-    peer.on('connection', c => wire(c)); peer.on('disconnected', () => { if (!dead && !peer?.destroyed) try { peer?.reconnect(); } catch { /* retried below */ } });
-    peer.on('error', e => { if (dead) return; const t = (e as { type?: string }).type; if (t === 'peer-unavailable') { on.status('lost', 'Your friend is not in the room yet. Retrying…'); retry(); } else if (t === 'unavailable-id') { on.status('starting', 'Reopening your room…'); peer?.destroy(); clearTimeout(timer); timer = window.setTimeout(start, 3000); } else { on.status('error', 'Connection problem. Retrying…'); retry(); } });
+    let P: typeof PeerT; try { P = (await import('peerjs')).Peer; } catch { if (!dead) { on.status('error', 'offline'); retry(); } return; } if (dead) return; peer = host ? new P(id, options) : options ? new P(options) : new P(); const mine = peer;
+    peer.on('open', () => { if (host) on.status(conn?.open ? 'connected' : 'waiting'); else if (!conn) wire(mine.connect(id, { reliable: true, metadata: { seat: seat() } })); });
+    peer.on('connection', c => wire(c)); peer.on('disconnected', () => { setTimeout(() => { if (dead || mine !== peer || mine.destroyed || !mine.disconnected) return; poked = Date.now(); try { mine.reconnect(); } catch { /* retried below */ } }, Math.max(0, poked + 5000 - Date.now())); }); // at once the first time, then patiently
+    peer.on('error', e => { if (dead || mine !== peer) return; const t = (e as { type?: string }).type; if (t === 'peer-unavailable') { forget(); on.status('lost', 'away'); retry(); } else if (t === 'unavailable-id') { on.status('starting', 'reopening'); peer?.destroy(); clearTimeout(timer); timer = window.setTimeout(start, 3000); } else if (conn?.open) return; /* the game does not need the broker any more */ else if (t === 'browser-incompatible') on.status('error', 'browser'); else { on.status('error', navigator.onLine === false ? 'offline' : t === 'webrtc' ? 'blocked' : 'broker'); retry(); } });
   };
   // Without this the other side only notices a closed tab once the connection times out.
   const bye = () => { conn?.close({ flush: false }); peer?.destroy(); };
