@@ -8,7 +8,7 @@ A chess site for playing, training and learning, with nothing behind a paywall a
 
 ## What is in it
 
-- **Play**: 16 bots from 250 to 3200, any custom strength, clocks, premoves, takebacks, hints, draw offers, ratings per time control
+- **Play**: 17 bots from 250 to 3200 (one of them is a houseplant), any custom strength, clocks, premoves, takebacks, hints, draw offers, ratings per time control
 - **Voice moves**: press the microphone in any game and say "knight to f3". Off until you turn it on
 - **Coach**: a full game with a comment on every move, blunder warnings and hints, optionally read aloud
 - **Friends**: send a link and play, with clocks, chat, takebacks, draw offers and rematches
@@ -49,7 +49,7 @@ The Vercel project is connected to this repository, so every push to `main` goes
 - Free Supabase projects pause after about a week of low activity. The site keeps working and says it is waiting to save; restore the project from the Supabase dashboard.
 - Friend games connect the two browsers directly through [PeerJS](https://peerjs.com). Its free public broker makes the introduction, so there is no server to run, and its free relay helps when two networks will not talk. Neither comes with any promise. To use your own, set `VITE_PEER_HOST` (and, when they differ from the usual, `VITE_PEER_PORT`, `VITE_PEER_PATH`, `VITE_PEER_KEY` and `VITE_PEER_SECURE=false`) and `VITE_ICE_SERVERS`, a JSON list such as `[{"urls":"stun:stun.example.com:3478"},{"urls":"turn:turn.example.com:3478","username":"u","credential":"p"}]`. These are read when the site is built and can be seen by visitors. Everybody playing has to be on the same broker. A few strict company or mobile networks still block this kind of connection, and the page says so when it happens. Moves are checked by both browsers, but nothing stops a friend from using an engine.
 - Voice moves use the browser's own speech recognition, which may send the sound to the browser maker's service. It is off by default, and Kingside never receives any sound. Browsers without it do not show the button.
-- Bot ratings are approximate.
+- Bot ratings are approximate. Twig is shown as "11 cm", because it is a houseplant, but plays at about 2900, and that is the number your rating is worked out against. `/play?bot=twig` opens straight onto a game with it, and the same works for every bot.
 
 ## Link previews and search
 

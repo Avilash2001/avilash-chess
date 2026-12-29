@@ -16,4 +16,5 @@ export const DARES = {
   "castellan": ["The Castellan",2500,"Nothing gets through."],
   "vesper": ["Vesper",2800,"Plays as if the answer key were open."],
   "meridian": ["Meridian",3200,"The engine with the limiter off. Good luck."],
+  "twig": ["Twig","11 cm","A houseplant. It is not in any hurry."],
 };

@@ -1,5 +1,5 @@
 // Who there is to play against. Only facts live here, so that the build and the checks can read them too. How they think is in src/lib/bots.ts.
-export interface Bot { id: string; name: string; elo: number; line: string; book: number; /** What it says next to its name, when that is not its strength. Ratings are always worked out from `elo`. */ shown?: string; style?: 'attack' | 'trade' | 'pawn' }
+export interface Bot { id: string; name: string; elo: number; line: string; book: number; /** What it says next to its name, when that is not its strength. Ratings are always worked out from `elo`. */ shown?: string; style?: 'attack' | 'trade' | 'pawn' | 'squeeze' }
 export const BOTS: Bot[] = [
   { id: 'pip', name: 'Pip', elo: 250, line: 'Just learned how the horse moves. Very excited about it.', book: 0 },
   { id: 'juno', name: 'Juno', elo: 400, line: 'Grabs anything that is not nailed down.', book: 0, style: 'trade' },
@@ -17,4 +17,5 @@ export const BOTS: Bot[] = [
   { id: 'castellan', name: 'The Castellan', elo: 2500, line: 'Nothing gets through.', book: 20 },
   { id: 'vesper', name: 'Vesper', elo: 2800, line: 'Plays as if the answer key were open.', book: 20 },
   { id: 'meridian', name: 'Meridian', elo: 3200, line: 'The engine with the limiter off. Good luck.', book: 0 },
+  { id: 'twig', name: 'Twig', elo: 2900, shown: '11 cm', line: 'A houseplant. It is not in any hurry.', book: 0, style: 'squeeze' },
 ];

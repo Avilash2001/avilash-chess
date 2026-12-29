@@ -15,7 +15,7 @@ export const QUOTES: readonly [string, string][] = [
   ['Pawns cannot go backwards. Neither can my subscription, because I do not have one.', 'Me, obviously'],
   ['Gold, Platinum, Diamond. I came to play chess, not to go mining.', 'Me, on Chess.com’s membership page'],
   ['Paying to find out how badly I played felt like being charged for the insult.', 'Me, before building game review'],
-  ['Chess.com has bots you pay to meet. Mine are desperate for company.', 'Me, about my sixteen friends'],
+  ['Chess.com has bots you pay to meet. Mine are desperate for company.', 'Me, about my seventeen friends'],
   ['On Chess.com, unlimited puzzles are a membership perk. Here they are a Tuesday.', 'Me, on a Tuesday'],
   ['I have nothing against Chess.com. My wallet does.', 'Me, diplomatically'],
   ['Behind every great blunder is a pop-up offering to explain it for a monthly fee.', 'Me, closing the pop-up'],
@@ -53,23 +53,3 @@ export function climbLine(c: Climb, mine = false): string {
   const n = height(c), top = n === STEPS, clean = top && c.steps.every(s => s.tries === 1 && !s.hints), I = mine ? 'I' : 'You'; if (!get().settings.sass) return top ? `${I} climbed all ${STEPS} steps${clean ? ' at the first try' : ''}.` : `${I} climbed ${n} of ${STEPS} steps.`;
   return clean ? 'All the way up, and never looked down.' : top ? 'All the way up. Nobody needs to know how.' : n === 0 ? `${I} fell off the ground floor.` : n === 1 ? 'One step up. The view is fine from here.' : n < 4 ? `${I} came off at step ${n + 1}. It was slippery.` : `One step short. ${mine ? 'I am' : 'You are'} not going to talk about it.`;
 }
-type Say = { hi: string; take: string; ouch: string; win: string; lose: string };
-export const TALK: Record<string, Say> = {
-  pip: { hi: 'Hi! Which one is the horse again?', take: 'I got one! Is that good?', ouch: 'Hey, I was using that.', win: 'I won? I WON! Wait, how?', lose: 'That was so fun. Again?' },
-  juno: { hi: 'Anything you leave lying around is mine.', take: 'Finders keepers.', ouch: 'Rude. That was my favourite.', win: 'I would like to thank your undefended pieces.', lose: 'Fine. But I got some good snacks.' },
-  moss: { hi: 'The pawns and I have a plan.', take: 'The pawns are very proud.', ouch: 'It is fine. I have more pawns.', win: 'Slow and steady. Mostly slow.', lose: 'The pawns fought bravely.' },
-  teodor: { hi: 'I have prepared something special. Please walk into it.', take: 'All part of the trap.', ouch: 'That was not in the video.', win: 'The trap worked! It has never worked!', lose: 'You were supposed to take the other one.' },
-  wren: { hi: 'I know the first six moves. After that, we are both on our own.', take: 'Oh, I actually saw that one.', ouch: 'I was fine until move seven.', win: 'I would like to stop here, on a high.', lose: 'My opening was lovely though.' },
-  bao: { hi: 'Same bench, same time. Your move.', take: 'My uncle taught me that.', ouch: 'Ah. Nice eye.', win: 'Good game. You buy the tea.', lose: 'Good game. I buy the tea.' },
-  ines: { hi: 'I hope your king enjoys running.', take: 'More fuel for the attack.', ouch: 'I do not need it to checkmate you.', win: 'Your king had a nice trip.', lose: 'Worth it. Did you see that attack?' },
-  halvard: { hi: 'No hurry. We have a whole endgame ahead of us.', take: 'A sensible transaction.', ouch: 'Hm. That was not in the budget.', win: 'Patience, invested early, pays well.', lose: 'Well played. I shall write a letter about it.' },
-  saffi: { hi: 'I count loose pieces for fun. Just so you know.', take: 'You left that hanging. I noticed.', ouch: 'Okay, that one was on me.', win: 'Check your pieces next time. All of them.', lose: 'Annoyingly good. Come to the club.' },
-  okoro: { hi: 'Take your time. I have already looked at your next two moves.', take: 'I saw that coming two moves ago.', ouch: 'I did not see that. Interesting.', win: 'It was over before you castled.', lose: 'You went three moves deep. Respect.' },
-  marguerite: { hi: 'Ah, that opening. I have notes on that opening.', take: 'Page forty-one, second paragraph.', ouch: 'That is not in my notes.', win: 'Preparation is just revenge in advance.', lose: 'I shall need a bigger notebook.' },
-  dmitar: { hi: 'I need one small advantage. I will wait.', take: 'And there it is.', ouch: 'A setback. We continue.', win: 'You were losing for thirty moves. Did you feel it?', lose: 'Excellent technique. I am almost pleased.' },
-  yuki: { hi: 'Please begin.', take: 'Thank you.', ouch: 'Good.', win: 'It was decided earlier than you think.', lose: 'You were better today. Only today.' },
-  castellan: { hi: 'The gates are closed.', take: 'Trespassers are removed.', ouch: 'A crack in the wall. It will be repaired.', win: 'Nothing got through.', lose: 'The gate was open. How was the gate open?' },
-  vesper: { hi: 'I have read ahead. Do you want spoilers?', take: 'As written.', ouch: 'That line was not in my copy.', win: 'You played your part beautifully.', lose: 'I did not foresee this. I foresee everything.' },
-  meridian: { hi: 'Limiter disengaged. My condolences.', take: 'Expected.', ouch: 'You may keep it. It will not help.', win: 'This took less electricity than a doorbell.', lose: 'Please report this result to someone. Anyone.' },
-  custom: { hi: 'You set the difficulty. Remember that.', take: 'You did ask for this strength.', ouch: 'Adjusting expectations.', win: 'There is a slider, you know.', lose: 'There is a slider. Go on, move it up.' },
-};

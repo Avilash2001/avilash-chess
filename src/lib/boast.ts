@@ -6,12 +6,15 @@ import { get } from './store';
 import type { Game } from './store';
 import type { Review } from './review';
 const dry = () => get().settings.sass, lines = (...l: (string | false | undefined)[]) => l.filter(Boolean).join('\n');
+const inMoves = (n: number) => `in ${n} ${n === 1 ? 'move' : 'moves'}`;
 /** A run of marks, ten to a line, so it keeps its shape in a chat. */
 export const marks = (log: { ok: boolean }[]) => log.map(l => (l.ok ? '✅' : '❌')).join('').replace(/(?:✅|❌){10}(?=.)/gu, '$&\n');
-export const beat = (bot: string, rating: string | number, moves: number, said: string, helped = false) => lines(`I beat ${bot} (${rating}) in ${moves} moves${helped ? ', with a little help' : ''}.`, dry() && !!said && `“${said}”`, 'Your turn:');
+export const beat = (bot: string, rating: string | number, moves: number, said: string, helped = false) => lines(`I beat ${bot} (${rating}) ${inMoves(moves)}${helped ? ', with a little help' : ''}.`, dry() && !!said && `“${said}”`, 'Your turn:');
+/** For the one bot people are proud to lose to. */
+export const wilted = (bot: string, shown: string, moves: number, said: string) => lines(`I lost to a houseplant ${inMoves(moves)}.`, dry() && !!said && `“${said}”`, `${bot} is ${shown} tall. Your turn:`);
 export const rushed = (mode: string, log: { ok: boolean }[]) => lines(`${log.filter(l => l.ok).length} puzzles in ${{ '3': 'three minutes', '5': 'five minutes' }[mode] ?? 'one run, no clock'}.`, marks(log), dry() ? 'Go on, make me look slow:' : 'Can you beat it?');
 export const battled = (mine: number, theirs: number) => lines(mine === theirs ? `A puzzle battle, and a tie at ${mine}.` : `${mine > theirs ? 'I won' : 'I lost'} a puzzle battle, ${mine} to ${theirs}.`, 'Three minutes, three misses. Try it yourself:');
-export const played = (result: 'won' | 'lost' | 'drew', how: string, moves: number, variant: string) => lines(`I ${result} a game${variant ? ` of ${variant}` : ''} against a friend in ${moves} moves, ${how === 'time' ? 'on time' : how === 'draw agreed' ? 'by agreement' : `by ${how}`}.`, variant ? 'It is an odd kind of chess. Try it:' : 'Here is every move, with opinions:');
+export const played = (result: 'won' | 'lost' | 'drew', how: string, moves: number, variant: string) => lines(`I ${result} a game${variant ? ` of ${variant}` : ''} against a friend ${inMoves(moves)}, ${how === 'time' ? 'on time' : how === 'draw agreed' ? 'by agreement' : `by ${how}`}.`, variant ? 'It is an odd kind of chess. Try it:' : 'Here is every move, with opinions:');
 export const climbed = (day: string, c: Climb) => lines(`The daily chess climb, no. ${numberOf(day)}`, row(c), climbLine(c, true), 'The same five puzzles for everybody today:');
 export const puzzle = (side: string, rating: number) => lines(`${side} to move. Can you see it? It is rated ${rating}.`);
 export const position = (side: string) => lines(`${side} to move. What would you play?`);

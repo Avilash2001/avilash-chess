@@ -19,7 +19,7 @@ Everything that other chess sites sell as a subscription (unlimited reviews, puz
 Short daily sessions (the daily climb, a review, a lesson), longer sit-down games against bots or a friend by link, and post-game analysis. The board is the working object on most screens.
 
 ## Capabilities and Constraints
-- Play (16 bots, custom strength, coach, friends by link, 8 variants, same device), puzzles, lessons, drills, openings, analysis, game review, import, insights, progress. No existing feature may be removed.
+- Play (17 bots, custom strength, coach, friends by link, 8 variants, same device), puzzles, lessons, drills, openings, analysis, game review, import, insights, progress. No existing feature may be removed.
 - Moves can be spoken in any game. This is off by default, uses the browser's own speech recognition, and says plainly that the browser may send the sound to its maker.
 - A notation school teaches newcomers to read moves, and moves are explained in words wherever a move list appears. Beginners are a primary audience.
 - Every feature works without an account. Guests' progress is stored in their own browser.
