@@ -78,6 +78,21 @@
       "destination": "/api/share?page=bot"
     },
     {
+      "source": "/review/shared",
+      "has": [
+        {
+          "type": "query",
+          "key": "g"
+        },
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(facebookexternalhit|Facebot|Twitterbot|Slackbot|Discordbot|WhatsApp|TelegramBot|LinkedInBot|Pinterestbot|redditbot|SkypeUriPreview|Embedly|Iframely|Mastodon|Bluesky|Applebot).*"
+        }
+      ],
+      "destination": "/api/share?page=review"
+    },
+    {
       "source": "/analysis",
       "destination": "/_pages/analysis.html"
     },

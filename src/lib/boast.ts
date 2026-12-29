@@ -1,13 +1,18 @@
 // What goes along with a shared link. Written to be sent by the player, so it is in their voice, names nobody, and gives no solutions away.
+import { verdict } from './sass';
 import { get } from './store';
+import type { Game } from './store';
+import type { Review } from './review';
 const dry = () => get().settings.sass, lines = (...l: (string | false | undefined)[]) => l.filter(Boolean).join('\n');
 /** A run of marks, ten to a line, so it keeps its shape in a chat. */
 export const marks = (log: { ok: boolean }[]) => log.map(l => (l.ok ? '✅' : '❌')).join('').replace(/(?:✅|❌){10}(?=.)/gu, '$&\n');
 export const beat = (bot: string, rating: string | number, moves: number, said: string, helped = false) => lines(`I beat ${bot} (${rating}) in ${moves} moves${helped ? ', with a little help' : ''}.`, dry() && !!said && `“${said}”`, 'Your turn:');
 export const rushed = (mode: string, log: { ok: boolean }[]) => lines(`${log.filter(l => l.ok).length} puzzles in ${{ '3': 'three minutes', '5': 'five minutes' }[mode] ?? 'one run, no clock'}.`, marks(log), dry() ? 'Go on, make me look slow:' : 'Can you beat it?');
 export const battled = (mine: number, theirs: number) => lines(mine === theirs ? `A puzzle battle, and a tie at ${mine}.` : `${mine > theirs ? 'I won' : 'I lost'} a puzzle battle, ${mine} to ${theirs}.`, 'Three minutes, three misses. Try it yourself:');
-export const played = (result: 'won' | 'lost' | 'drew', how: string, moves: number, variant: string) => lines(`I ${result} a game${variant ? ` of ${variant}` : ''} against a friend in ${moves} moves, by ${how}.`, variant ? 'It is an odd kind of chess. Try it:' : 'Here is every move, with opinions:');
+export const played = (result: 'won' | 'lost' | 'drew', how: string, moves: number, variant: string) => lines(`I ${result} a game${variant ? ` of ${variant}` : ''} against a friend in ${moves} moves, ${how === 'time' ? 'on time' : how === 'draw agreed' ? 'by agreement' : `by ${how}`}.`, variant ? 'It is an odd kind of chess. Try it:' : 'Here is every move, with opinions:');
 export const puzzle = (side: string, rating: number) => lines(`${side} to move. Can you see it? It is rated ${rating}.`);
 export const position = (side: string) => lines(`${side} to move. What would you play?`);
+/** The numbers are the ones on the page, and the verdict too when the site is allowed an opinion. */
+export const reviewed = (g: Game, r: Review) => (g.me ? lines(`${g.result === '1/2-1/2' ? 'A draw' : (g.result === '1-0') === (g.me === 'w') ? 'I won' : g.result === '*' ? 'A game of mine' : 'I lost'}, with ${r[g.me].acc.toFixed(1)}% accuracy. Played roughly like ${r[g.me].est}.`, !!verdict(r[g.me].acc) && `“${verdict(r[g.me].acc)}”`, 'Every move, explained:') : lines(`A game with ${r.w.acc.toFixed(1)}% accuracy for White and ${r.b.acc.toFixed(1)}% for Black.`, 'Every move, explained:'));
 export const dare = (what: string) => lines(dry() ? `Chess? ${what}. Open the link and we are playing.` : `Would you like a game of chess? ${what}. Open the link to start.`);
 export const race = () => lines(dry() ? 'Puzzle battle. Same puzzles, three minutes, one of us is wrong about who is faster.' : 'Puzzle battle: the same puzzles, three minutes, most solved wins.');

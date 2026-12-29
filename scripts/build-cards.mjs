@@ -3,12 +3,12 @@
 import { execFile } from 'node:child_process'; import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'; import { tmpdir } from 'node:os'; import { join, resolve } from 'node:path'; import { createServer } from 'vite';
 import { LOST, PAGES, SHARED } from '../src/content/pages.ts'; import { BOTS } from '../src/content/bots.ts';
 const chrome = [process.env.CHROME, 'C:/Program Files/Google/Chrome/Application/chrome.exe', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium'].find(p => p && existsSync(p)); if (!chrome) throw new Error('Chrome was not found. Set CHROME to its path.');
-const only = process.argv.slice(2), work = mkdtempSync(join(tmpdir(), 'cards-')), blanks = ['puzzle-w', 'puzzle-b', 'position-w', 'position-b'], root = resolve(import.meta.dirname, '..');
+const only = process.argv.slice(2), work = mkdtempSync(join(tmpdir(), 'cards-')), blanks = ['puzzle-w', 'puzzle-b', 'position-w', 'position-b', 'game'], root = resolve(import.meta.dirname, '..');
 const vite = await createServer({ root, configFile: join(root, 'vite.config.ts'), server: { port: 5199, strictPort: true, host: '127.0.0.1' }, logLevel: 'error', optimizeDeps: { entries: ['scripts/cards/index.html'] } }); await vite.listen();
 const shot = (url, file, w, h, i, extra = []) => new Promise((ok, no) => execFile(chrome, ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--no-first-run', '--force-device-scale-factor=1', '--force-prefers-reduced-motion', `--user-data-dir=${join(work, 'p' + i)}`, `--window-size=${w},${h}`, '--virtual-time-budget=9000', ...extra, `--screenshot=${file}`, url], { timeout: 45000 }, e => (e && !existsSync(file) ? no(e) : ok())));
 const base = 'http://127.0.0.1:5199', jobs = []; mkdirSync(join(root, 'public/og'), { recursive: true });
 for (const c of [...[...PAGES, ...SHARED, LOST].map(p => p.card), ...BOTS.map(b => `bot-${b.id}`)]) if (!only.length || only.includes(c)) jobs.push([`${base}/scripts/cards/index.html?card=${c}`, join(root, 'public/og', c + '.png'), 1200, 630]);
-if (!only.length || only.includes('share')) { // parts for api/card.js: four backgrounds and the twelve pieces
+if (!only.length || only.includes('share')) { // parts for api/card.js: five backgrounds and the twelve pieces
   for (const c of blanks) jobs.push([`${base}/scripts/cards/index.html?card=${c}`, join(work, c + '.png'), 1200, 630]);
   for (const c of 'wb') for (const p of 'KQRBNP') { const f = join(work, c + p + '.html'); writeFileSync(f, `<body style="margin:0"><img width=64 height=64 style="display:block" src="data:image/svg+xml;base64,${readFileSync(join(root, `public/pieces/statue/${c}${p}.svg`)).toString('base64')}">`); jobs.push(['file:///' + f.replace(/\\/g, '/'), join(work, c + p + '.png'), 64, 64, ['--default-background-color=00000000']]); }
 }
