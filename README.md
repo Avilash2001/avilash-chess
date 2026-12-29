@@ -65,7 +65,7 @@ A shared review (`/review/shared?g=…`) carries the whole game in its address, 
     npm run check:daily     # the daily climb: same puzzles for everybody, results that merge, nothing given away
     npm run check:notation  # every move in the notation school, and the plain-English translator
     npm run check:voice     # spoken moves, including real mishearings
-    npm run check:share     # shared links: their tags, their previews, and that nothing personal is counted (build first)
+    npm run check:share     # shared links: what they say (add -- --say to read it all), their tags, their previews, and that nothing personal is counted (build first)
     npm run check:sounds    # level, length and distinctness of every sound effect
     npm run build           # types and production build
     npm run check:lessons   # every lesson solution against Stockfish

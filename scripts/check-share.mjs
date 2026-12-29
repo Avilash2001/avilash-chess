@@ -5,6 +5,7 @@ import { pack, unpack, LONGEST } from '../api/_game.js'; import { readGame, revi
 import { arrival, SURFACES, tag, untag } from '../src/lib/via.ts';
 import { acquainted, origin, scrub } from '../src/lib/scrub.ts';
 import { NAME } from '../src/lib/links.ts'; import * as served from '../api/_position.js';
+import { createServer } from 'vite'; import { VARIANTS } from '../src/lib/variant.ts'; import { BOTS } from '../src/content/bots.ts'; import { MOMENTS, TALK } from '../src/content/talk.ts';
 const { rewrites } = JSON.parse(readFileSync('vercel.json', 'utf8')), ROBOT = 'WhatsApp/2.24.1 A', PERSON = 'Mozilla/5.0 (iPhone; CPU iPhone OS 19_0 like Mac OS X) Safari/605.1', SITE = 'https://chess.avilash.org';
 /** What Vercel does with an address: a file if there is one, then the first rewrite that fits. */
 export function route(address, agent) {
@@ -30,6 +31,7 @@ const FEN = 'r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3',
 const sansOf = pgn => { const c = new Chess(); c.loadPgn(pgn); return c.history(); }, OPERA = { sans: sansOf(CLASSICS[0].pgn), white: 'Ada Lovelace', black: 'secret_name', me: 'w', result: '1-0', end: 'secret_name was checkmated', we: 1510, be: 1490, mode: 'import' };
 LINKS.review = [reviewPath({ ...OPERA, mode: 'bot', black: 'Meridian' }), /^White against Meridian, every move explained/, '/_pages/review.html'];
 const tests = {
+  'every message with a link says once what the site is called': async () => { const all = [await said(true), await said(false)]; for (const o of all) for (const [k, l] of Object.entries(o)) { assert(l.length); for (const m of l) { assert.deepEqual([...(m.match(new RegExp(NAME, 'gi')) ?? [])], [NAME], `${k}: ${m}`); assert(!/undefined|NaN|\[object|https?:|chess\.avilash/.test(m), `${k}: ${m}`); } } if (process.argv.includes('--say')) all.forEach((o, i) => { console.log(`\n===== Attitude ${i ? 'off' : 'on'} =====`); for (const [k, l] of Object.entries(o)) console.log(`\n--- ${k}\n` + [...new Set(l)].filter((_, j, a) => a.length < 13 || j % Math.ceil(a.length / 12) === 0).join('\n\n')); }); },
   'previews and pages call the site by the same name': async () => { assert.equal(served.NAME, NAME); for (const [path] of Object.values(LINKS)) { const { body } = await seen(path); assert.equal(meta(body, 'og:site_name'), NAME); assert(body.includes(` | ${NAME}</title>`)); } },
   'a game survives the trip, whatever was played': () => {
     let seed = 7; const rnd = n => (seed = (seed * 48271) % 2147483647) % n; for (let k = 0; k < 60; k++) { const c = new Chess(); while (!c.isGameOver() && c.history().length < 20 + rnd(200)) { const l = c.moves(); c.move(l[rnd(l.length)]); } const g = { sans: c.history(), me: [null, 'w', 'b'][k % 3], result: c.isCheckmate() ? (c.turn() === 'w' ? '0-1' : '1-0') : c.isStalemate() ? '1/2-1/2' : ['1-0', '0-1', '1/2-1/2', '*'][k % 4], end: c.isCheckmate() ? 'checkmate' : c.isStalemate() ? 'stalemate' : ['resignation', 'time', 'draw agreed'][k % 3], we: k * 50 || undefined, be: 800 }, b = unpack(pack(g)); assert.deepEqual({ sans: b.sans, me: b.me, result: b.result, end: b.end, we: b.we, be: b.be }, g); assert.equal(b.last, c.fen()); }
@@ -59,4 +61,18 @@ const tests = {
   },
   'regulars are only told apart in wide steps': () => { const t = '2027-03-10'; assert.deepEqual(acquainted({}, t), { returning: false, since: 'today' }); assert.deepEqual(acquainted({ [t]: 4 }, t), { returning: false, since: 'today' }); assert.equal(acquainted({ '2027-03-08': 1, [t]: 1 }, t).since, 'this week'); assert.equal(acquainted({ '2027-02-20': 1 }, t).since, 'this month'); assert.equal(acquainted({ '2026-02-20': 1 }, t).since, 'longer ago'); assert.equal(origin('https://www.reddit.com/r/chess/comments/x?user=ada', 'chess.avilash.org'), 'www.reddit.com'); assert.equal(origin('https://chess.avilash.org/play', 'chess.avilash.org'), ''); assert.equal(origin('', 'x'), ''); },
 };
+/** Every kind of message that goes out with a link, as it would be sent. */
+async function said(sass) {
+  globalThis.window ??= { addEventListener() {}, setTimeout() {} }; // the store saves on a timer, and there is nothing to save here
+  const vite = await createServer({ configFile: false, server: { middlewareMode: true, ws: false }, appType: 'custom', logLevel: 'error', optimizeDeps: { noDiscovery: true } });
+  try {
+    const say = await vite.ssrLoadModule('/src/lib/boast.ts'), { update } = await vite.ssrLoadModule('/src/lib/store.ts'), { read } = await vite.ssrLoadModule('/src/lib/daily.ts'); update(s => ({ settings: { ...s.settings, sass } }));
+    const out = {}, put = (k, l) => { (out[k] ??= []).push(...l); }, log = (n, bad) => [...Array(n).fill({ ok: true }), ...Array(bad).fill({ ok: false })], kinds = ['', ...VARIANTS.filter(v => v.id !== 'standard').map(v => v.name)], side = acc => ({ acc, est: 1500 });
+    for (const b of BOTS) for (const m of MOMENTS) for (const l of TALK[b.id][m]) { put('bot', [say.beat(b.name, b.shown ?? b.elo, 1, l), say.beat(b.name, b.shown ?? b.elo, 34, l, true)]); if (b.shown) put('houseplant', [say.wilted(b.name, b.shown, 23, l)]); }
+    put('rush', ['3', '5', 's'].flatMap(m => [0, 1, 27].map(n => say.rushed(m, log(n, 3))))); put('battle result', [say.battled(21, 17), say.battled(9, 12), say.battled(12, 12)]); put('friend result', ['won', 'lost', 'drew'].flatMap(r => ['checkmate', 'time', 'draw agreed'].flatMap(e => kinds.map(v => say.played(r, e, 31, v)))));
+    put('daily', ['1a 1a 1a 1a 1a', '1a 2a 1b 1a 3a', 'x', '1a x', '1a 1a x', '1a 1a 1a 1a x'].flatMap(c => ['2026-12-31', new Date().toISOString().slice(0, 10)].map(d => say.climbed(d, read(c))))); put('puzzle', [say.puzzle('White', 1500), say.puzzle('Black', 2480)]); put('position', [say.position('White'), say.position('Black')]);
+    put('review', [50, 70, 80, 90, 97].flatMap(a => ['1-0', '0-1', '1/2-1/2', '*'].flatMap(result => ['w', 'b', null].map(me => say.reviewed({ me, result }, { w: side(a), b: side(100 - a / 2) }))))); put('invitation', ['Standard, 10+5', ...kinds.slice(1).map(v => `${v}, no clock`)].map(say.dare)); put('puzzle battle', [say.race()]); assert.equal(Object.keys(say).filter(k => k !== 'marks').length, 11, 'a message was added to src/lib/boast.ts: say it here too');
+    return out;
+  } finally { await vite.close(); }
+}
 let bad = 0; for (const [n, f] of Object.entries(tests)) try { await f(); console.log('ok   ' + n); } catch (e) { bad++; console.log('FAIL ' + n + '\n' + e.stack); } process.exit(bad ? 1 : 0);
