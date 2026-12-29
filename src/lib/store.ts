@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import type { Review } from './review';
+import { forgetRooms } from './rooms';
 export interface Settings { name: string; appearance: 'dark' | 'light'; board: string; pieces: string; sound: boolean; volume: number; anim: number; magic: boolean; dests: boolean; coords: boolean; premove: boolean; autoQueen: boolean; voice: boolean; pack: 'wood' | 'marble' | 'arcade'; haptics: boolean; sass: boolean; confirmResign: boolean; depth: number; goal: number; goalDate: string; chesscom: string; lichess: string }
 export type Pool = 'bullet' | 'blitz' | 'rapid' | 'classical' | 'variant' | 'puzzle';
 export interface RatingState { r: number; n: number; hist: [number, number][] }
@@ -53,6 +54,6 @@ export async function deleteGame(id: string) { applyGames([], [id]); heard?.gone
 export const uid = () => Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
 export const exportAll = async () => { await gamesLoaded; return JSON.stringify({ app: 'kingside', version: 2, state, games }); };
 export async function importAll(text: string) { const d = JSON.parse(text); if (!['kingside', 'open-file'].includes(d.app) || !d.state) throw new Error('This is not a Kingside backup.'); replaceState(repair(d.state)); heard?.state(); await saveGames(d.games ?? []); }
-export async function resetAll() { replaceState(structuredClone(DEFAULTS)); heard?.state(); const ids = games.map(g => g.id); applyGames([], ids); heard?.gone(ids); }
+export async function resetAll() { forgetRooms(); replaceState(structuredClone(DEFAULTS)); heard?.state(); const ids = games.map(g => g.id); applyGames([], ids); heard?.gone(ids); }
 /** Signing out: forget the player, keep how this device looks and sounds. */
-export async function clearLocal() { const { name: _n, goal: _g, goalDate: _d, chesscom: _c, lichess: _l, ...look } = state.settings, fresh = structuredClone(DEFAULTS); replaceState({ ...fresh, settings: { ...fresh.settings, ...look } }); localStorage.removeItem('of-active'); applyGames([], games.map(g => g.id)); }
+export async function clearLocal() { forgetRooms(); const { name: _n, goal: _g, goalDate: _d, chesscom: _c, lichess: _l, ...look } = state.settings, fresh = structuredClone(DEFAULTS); replaceState({ ...fresh, settings: { ...fresh.settings, ...look } }); localStorage.removeItem('of-active'); applyGames([], games.map(g => g.id)); }
