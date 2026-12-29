@@ -11,7 +11,7 @@ class Guard extends Component<{ children: ReactNode; at: string }, { bad: boolea
 const NAV: [string, string, string, string[]][] = [['/', 'Home', 'home', []], ['/play', 'Play', 'play', ['/friend']], ['/puzzles', 'Puzzles', 'puzzle', []], ['/learn', 'Learn', 'learn', ['/drills', '/vision', '/classics', '/openings', '/notation']], ['/analysis', 'Analysis', 'eye', []], ['/games', 'Games', 'games', ['/review']], ['/insights', 'Insights', 'chart', []], ['/profile', 'Progress', 'user', []], ['/settings', 'Settings', 'gear', []]];
 /** The piece the statue becomes on each part of the site. */
 const PIECES: [string, string][] = [['/play', 'Q'], ['/friend', 'R'], ['/puzzles', 'N'], ['/learn', 'B'], ['/notation', 'P'], ['/openings', 'P'], ['/drills', 'R'], ['/vision', 'B'], ['/classics', 'K'], ['/analysis', 'Q'], ['/review', 'Q'], ['/games', 'R'], ['/insights', 'B'], ['/settings', 'R']];
-const Waking = () => <div className="waking" role="status"><i /><i /><i /><i /><i /><span>Loading…</span></div>;
+const Waking = () => <div className="waking solo" role="status"><i /><i /><i /><i /><i /><span>Loading…</span></div>;
 function App() {
   const { pathname } = useLocation(), s = useStore(x => x.settings), [more, setMore] = useState(false), main = useRef<HTMLElement>(null), came = useRef(pathname), piece = PIECES.find(p => pathname.startsWith(p[0]))?.[1] ?? 'K';
   useEffect(() => { document.documentElement.dataset.theme = s.appearance; document.body.dataset.board = s.board; document.querySelector('meta[name=theme-color]')?.setAttribute('content', s.appearance === 'light' ? '#f5f5f4' : '#0a0a0b'); document.documentElement.dataset.magic = s.magic ? 'on' : 'off'; }, [s.appearance, s.board, s.magic]);
