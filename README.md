@@ -1,6 +1,6 @@
 # Open File (Avilash's Chess)
 
-**Live at https://avilash-chess.vercel.app**
+**Live at https://chess.avilash.org**
 
 A chess site for playing, training and learning, with nothing behind a paywall. No accounts, no server, no daily limits. Everything runs in the browser.
 
