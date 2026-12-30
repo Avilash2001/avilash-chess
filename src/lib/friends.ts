@@ -6,7 +6,9 @@ import { client, parting, watchAccount, whose } from './account';
 import { local } from './keep';
 import { plain } from './name';
 import { get } from './store';
-export interface Mate { handle: string; name: string; online?: boolean }
+export interface Mate { handle: string; name: string; online?: boolean; /** Their profile is open to friends. */ shared?: boolean }
+/** A game between two friends that may be watched right now. */
+export interface Show { code: string; white: Mate; black: Mate; variant: string; tc: string }
 /** Somebody has a game waiting. `code` is the one in its link. */
 export interface Call extends Mate { code: string; variant: string; tc: string }
 export interface Asked extends Call { status: 'sent' | 'accepted' | 'declined'; told: boolean }
@@ -14,16 +16,16 @@ export interface Circle {
   /** `off`: a guest. `away`: the server does not answer, or does not know about friends yet. */
   state: 'off' | 'starting' | 'ready' | 'away'; me: Mate | null; friends: Mate[];
   /** Requests to this player, requests from this player, and requests that were just accepted. */
-  asks: Mate[]; sent: Mate[]; news: Mate[]; calls: Call[]; out: Asked[];
+  asks: Mate[]; sent: Mate[]; news: Mate[]; calls: Call[]; out: Asked[]; live: Show[];
 }
-const NOBODY: Circle = { state: 'off', me: null, friends: [], asks: [], sent: [], news: [], calls: [], out: [] };
+const NOBODY: Circle = { state: 'off', me: null, friends: [], asks: [], sent: [], news: [], calls: [], out: [], live: [] };
 /** Well inside the 130 seconds the server waits before it calls somebody offline. */
 const BEAT = 50_000;
 let now = NOBODY, who = '', token = '', channel: RealtimeChannel | null = null, busy: Promise<void> | null = null, again = false, timer = 0, soon = 0;
 const subs = new Set<() => void>(), set = (c: Circle) => { now = c; subs.forEach(f => f()); };
 export const circle = () => now;
 export const useCircle = () => useSyncExternalStore(cb => { subs.add(cb); return () => { subs.delete(cb); }; }, circle);
-const named = <T extends Mate>(l: T[] | undefined): T[] => (l ?? []).map(m => ({ ...m, name: plain(m.name) || m.handle }));
+export const named = <T extends Mate>(l: T[] | undefined): T[] => (l ?? []).map(m => ({ ...m, name: plain(m.name) || m.handle }));
 /** Friends who are here come first. */
 const sorted = (l: Mate[]) => [...l].sort((a, b) => +!!b.online - +!!a.online);
 
@@ -36,8 +38,8 @@ function beat(): Promise<void> {
       try {
         const { data, error } = await (await client()).rpc('social', { p_name: plain(get().settings.name) }); if (who !== uid) continue; if (error) throw error;
         if (!data) { clearTimeout(soon); soon = window.setTimeout(beat, 3000); continue; } // the account has no name yet, and is about to be given one
-        set({ state: 'ready', me: named([data.me])[0], friends: sorted(named<Mate>(data.friends)), asks: named(data.asks), sent: named(data.sent), news: named(data.news), calls: named<Call>(data.calls), out: named<Asked>(data.out) });
-      } catch { if (who === uid) set(now.state === 'ready' ? { ...now, state: 'away', friends: now.friends.map(f => ({ ...f, online: false })) } : { ...now, state: 'away' }); }
+        set({ state: 'ready', me: named([data.me])[0], friends: sorted(named<Mate>(data.friends)), asks: named(data.asks), sent: named(data.sent), news: named(data.news), calls: named<Call>(data.calls), out: named<Asked>(data.out), live: ((data.live ?? []) as Show[]).map(l => ({ ...l, white: named([l.white])[0], black: named([l.black])[0] })) });
+      } catch { if (who === uid) set(now.state === 'ready' ? { ...now, state: 'away', live: [], friends: now.friends.map(f => ({ ...f, online: false })) } : { ...now, state: 'away' }); }
     } while (again);
   })().finally(() => { busy = null; }));
 }
@@ -71,6 +73,10 @@ export async function befriend(typed: string): Promise<string> {
     case 'self': throw new Error('That is you. You two know each other already.'); case 'full': throw new Error('Too many requests are waiting for an answer. Take some back first.'); case 'nobody': throw new Error(`Nobody here is called @${h}. Usernames are on everybody’s own Friends page.`); default: throw new Error(LOST);
   }
 }
+/** Lets friends see this player's profile and games, and watch their games with other friends. */
+export const setShared = (on: boolean) => ask('set_shared', { p_on: on });
+/** What a friend has shared, exactly as the server sent it (tidied in lib/player.ts). Null when there is nothing to see. */
+export async function fetchPlayer(handle: string): Promise<unknown> { const { data, error } = await client().then(c => c.rpc('friend_profile', { p_handle: handle })).catch(() => ({ data: null, error: true })); if (error) throw new Error(LOST); return data; }
 export const answerFriend = (handle: string, yes: boolean) => ask('answer_friend', { p_handle: handle, p_yes: yes });
 export const unfriend = (handle: string) => ask('unfriend', { p_handle: handle });
 export async function setHandle(typed: string) { const r = await ask('set_handle', { p_handle: handleOf(typed) }); if (r === 'taken') throw new Error('Somebody has that one already.'); if (r !== 'ok') throw new Error('Use 3 to 20 letters, numbers or underscores.'); }

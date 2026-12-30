@@ -109,6 +109,14 @@
       "destination": "/_pages/battle.html"
     },
     {
+      "source": "/friends/:handle",
+      "destination": "/_pages/player.html"
+    },
+    {
+      "source": "/watch/:code",
+      "destination": "/_pages/watch.html"
+    },
+    {
       "source": "/review/:id",
       "destination": "/_pages/review.html"
     },

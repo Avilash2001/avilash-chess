@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { openAccount } from '../components/Account';
-import { MateRow, useTry } from '../components/Friends';
+import { game, MateRow, Public, useTry } from '../components/Friends';
 import { ShareButton } from '../components/Share';
 import { copy, Icon, Modal, toast } from '../components/ui';
 import { useAccount } from '../lib/account';
@@ -36,8 +36,9 @@ export default function Friends() {
     {add && !self && !known && <section className="keep" aria-label="Friend link"><p>Add <b>@{add}</b> as a friend?</p><div className="row"><button className="btn sm pri" disabled={t.busy} onClick={() => t.go(async () => { toast(await befriend(add)); track('friend_asked', { how: 'link' }); clear(); })}>Send request</button><button className="link" onClick={clear}>No thanks</button></div></section>}
     <div className="hero"><div className="stack">
       {c.asks.length > 0 && <section className="panel"><h2>Friend requests</h2>{c.asks.map(m => <MateRow key={m.handle} m={m} note="Wants to be friends"><button className="btn sm pri" disabled={t.busy} onClick={() => answer(m, true)}>Accept</button><button className="btn sm" disabled={t.busy} onClick={() => answer(m, false)}>Decline</button></MateRow>)}</section>}
-      <section className="panel"><div className="row between"><h2>Your friends</h2>{c.friends.length > 0 && <span className="mute small" role="status">{n} of {c.friends.length} online</span>}</div>{c.friends.length ? c.friends.map(m => <MateRow key={m.handle} m={m}><Link className="btn sm" to={`/friend?to=${m.handle}`}>Challenge</Link><button className="btn sm icon" aria-label={`Remove ${m.name}`} title="Remove" onClick={() => setDrop(m)}><Icon n="close" /></button></MateRow>) : <p className="mute">{sass(['Nobody yet. Send somebody your link, or type their username. It is less awkward than it sounds.'], 0, 'Nobody yet. Send somebody your link, or type their username.')}</p>}</section>
+      {c.live.length > 0 && <section className="panel"><h2>Live now</h2>{c.live.map(l => <div key={l.code} className="mate"><span className="grow"><b>{l.white.name}</b> against <b>{l.black.name}</b><br /><span className="small mute">{game(l)}</span></span><Link className="btn sm pri" to={`/watch/${l.code}`}>Watch</Link></div>)}</section>}
+      <section className="panel"><div className="row between"><h2>Your friends</h2>{c.friends.length > 0 && <span className="mute small" role="status">{n} of {c.friends.length} online</span>}</div>{c.friends.length ? c.friends.map(m => <MateRow key={m.handle} m={m}>{m.shared && <Link className="btn sm" to={`/friends/${m.handle}`}>Profile</Link>}<Link className="btn sm" to={`/friend?to=${m.handle}`}>Challenge</Link><button className="btn sm icon" aria-label={`Remove ${m.name}`} title="Remove" onClick={() => setDrop(m)}><Icon n="close" /></button></MateRow>) : <p className="mute">{sass(['Nobody yet. Send somebody your link, or type their username. It is less awkward than it sounds.'], 0, 'Nobody yet. Send somebody your link, or type their username.')}</p>}</section>
       {c.sent.length > 0 && <section className="panel"><h2>Waiting for an answer</h2>{c.sent.map(m => <MateRow key={m.handle} m={m} note="Request sent"><button className="btn sm" disabled={t.busy} onClick={() => t.go(() => unfriend(m.handle))}>Take back</button></MateRow>)}</section>}
-    </div><div className="stack"><Add /><You me={c.me} /></div></div>
+    </div><div className="stack"><Add /><You me={c.me} /><Public /></div></div>
     {drop && <Modal onClose={() => setDrop(null)}><h2>Remove {drop.name}?</h2><p className="mute">You will not see each other here any more. They are not told, and either of you can ask again.</p><div className="row"><button className="btn bad grow" disabled={t.busy} onClick={async () => { if (await t.go(() => unfriend(drop.handle))) setDrop(null); }}>Remove</button><button className="btn grow" autoFocus onClick={() => setDrop(null)}>Keep</button></div></Modal>}</div>;
 }
