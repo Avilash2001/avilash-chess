@@ -25,7 +25,7 @@ Short daily sessions (the daily climb, a review, a lesson), longer sit-down game
 - Every feature works without an account, except the friends list, which needs to know who is who. Guests' progress is stored in their own browser.
 - An account is optional (email and password). It adds safe storage and sync across devices, and friends: requests by username, who is online, notifications and direct challenges. Playing a friend by link never needs one. Prompts appear only where something is worth saving and can always be dismissed.
 - Static React app on Vercel; accounts and synced progress live in Supabase. The site must keep working when Supabase is unreachable.
-- Friend games connect browsers directly through PeerJS.
+- Friend games connect browsers directly through PeerJS. When their networks do not allow it, the site's Supabase project passes the messages on, for guests as well.
 
 ## Brand Commitments
 - Name: Queenfall, one word, capital Q only. Giving up your queen to win is the most famous move in chess, and here the beaten pieces really do fall.

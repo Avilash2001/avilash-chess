@@ -14,6 +14,7 @@
     "data:puzzles": "node scripts/build-puzzles.mjs",
     "data:openings": "node scripts/build-openings.mjs",
     "check:sync": "node scripts/check-sync.mjs",
+    "check:relay": "node scripts/check-relay.mjs",
     "check:friends": "node scripts/check-friends.mjs",
     "check:daily": "node scripts/check-daily.mjs",
     "check:notation": "node scripts/check-notation.mjs",
