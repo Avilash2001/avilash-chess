@@ -6,7 +6,7 @@ import { client, parting, watchAccount, whose } from './account';
 import { local } from './keep';
 import { plain } from './name';
 import { get } from './store';
-export interface Mate { handle: string; name: string; online?: boolean; /** Their profile is open to friends. */ shared?: boolean }
+export interface Mate { handle: string; name: string; online?: boolean; /** Their profile is public. */ shared?: boolean }
 /** A game between two friends that may be watched right now. */
 export interface Show { code: string; white: Mate; black: Mate; variant: string; tc: string }
 /** Somebody has a game waiting. `code` is the one in its link. */
@@ -73,9 +73,10 @@ export async function befriend(typed: string): Promise<string> {
     case 'self': throw new Error('That is you. You two know each other already.'); case 'full': throw new Error('Too many requests are waiting for an answer. Take some back first.'); case 'nobody': throw new Error(`Nobody here is called @${h}. Usernames are on everybody’s own Friends page.`); default: throw new Error(LOST);
   }
 }
-/** Lets friends see this player's profile and games, and watch their games with other friends. */
+/** Opens this player's profile and games to anybody, and their games with other sharing friends to friends of both. */
 export const setShared = (on: boolean) => ask('set_shared', { p_on: on });
-/** What a friend has shared, exactly as the server sent it (tidied in lib/player.ts). Null when there is nothing to see. */
+export const playerPath = (handle: string) => `/player/${handle}`;
+/** A public profile, for guests as well, exactly as the server sent it (tidied in lib/player.ts). Null when there is nothing to see. */
 export async function fetchPlayer(handle: string): Promise<unknown> { const { data, error } = await client().then(c => c.rpc('friend_profile', { p_handle: handle })).catch(() => ({ data: null, error: true })); if (error) throw new Error(LOST); return data; }
 export const answerFriend = (handle: string, yes: boolean) => ask('answer_friend', { p_handle: handle, p_yes: yes });
 export const unfriend = (handle: string) => ask('unfriend', { p_handle: handle });

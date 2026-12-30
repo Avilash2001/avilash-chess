@@ -1,4 +1,4 @@
-// A friend's profile as it came from the server. Players write their own progress, so nothing in it is taken on trust: whatever does not fit is left out.
+// Somebody's profile as it came from the server. Players write their own progress, so nothing in it is taken on trust: whatever does not fit is left out.
 import { repair } from './store';
 import type { Game, State } from './store';
 import { plain } from './name';

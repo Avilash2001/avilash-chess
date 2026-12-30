@@ -26,6 +26,7 @@ const FEN = 'r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3',
   battle: ['/puzzles/battle/abcdefgh2345?from=Ada', /^Ada challenges you/, '/_pages/battle.html'],
   puzzle: [`/puzzles/train?id=${one[0]}&r=${one[3]}`, /^Can you solve this\? (White|Black) to move/, '/_pages/train.html'],
   position: [`/analysis?fen=${encodeURIComponent(FEN)}`, /^What would you play\? Black to move/, '/_pages/analysis.html'],
+  profile: ['/player/ada_99', /^See how @ada_99 plays chess/, '/_pages/player.html'],
   bot: ['/play?bot=meridian', /^Can you beat Meridian\? \(3200\)/, '/_pages/play.html'],
 };
 const sansOf = pgn => { const c = new Chess(); c.loadPgn(pgn); return c.history(); }, OPERA = { sans: sansOf(CLASSICS[0].pgn), white: 'Ada Lovelace', black: 'secret_name', me: 'w', result: '1-0', end: 'secret_name was checkmated', we: 1510, be: 1490, mode: 'import' };
@@ -71,7 +72,7 @@ async function said(sass) {
     for (const b of BOTS) for (const m of MOMENTS) for (const l of TALK[b.id][m]) { put('bot', [say.beat(b.name, b.shown ?? b.elo, 1, l), say.beat(b.name, b.shown ?? b.elo, 34, l, true)]); if (b.shown) put('houseplant', [say.wilted(b.name, b.shown, 23, l)]); }
     put('rush', ['3', '5', 's'].flatMap(m => [0, 1, 27].map(n => say.rushed(m, log(n, 3))))); put('battle result', [say.battled(21, 17), say.battled(9, 12), say.battled(12, 12)]); put('friend result', ['won', 'lost', 'drew'].flatMap(r => ['checkmate', 'time', 'draw agreed'].flatMap(e => kinds.map(v => say.played(r, e, 31, v)))));
     put('daily', ['1a 1a 1a 1a 1a', '1a 2a 1b 1a 3a', 'x', '1a x', '1a 1a x', '1a 1a 1a 1a x'].flatMap(c => ['2026-12-31', new Date().toISOString().slice(0, 10)].map(d => say.climbed(d, read(c))))); put('puzzle', [say.puzzle('White', 1500), say.puzzle('Black', 2480)]); put('position', [say.position('White'), say.position('Black')]);
-    put('review', [50, 70, 80, 90, 97].flatMap(a => ['1-0', '0-1', '1/2-1/2', '*'].flatMap(result => ['w', 'b', null].map(me => say.reviewed({ me, result }, { w: side(a), b: side(100 - a / 2) }))))); put('invitation', ['Standard, 10+5', ...kinds.slice(1).map(v => `${v}, no clock`)].map(say.dare)); put('puzzle battle', [say.race()]); put('friend request', [say.befriend()]); assert.equal(Object.keys(say).filter(k => k !== 'marks').length, 12, 'a message was added to src/lib/boast.ts: say it here too');
+    put('review', [50, 70, 80, 90, 97].flatMap(a => ['1-0', '0-1', '1/2-1/2', '*'].flatMap(result => ['w', 'b', null].map(me => say.reviewed({ me, result }, { w: side(a), b: side(100 - a / 2) }))))); put('invitation', ['Standard, 10+5', ...kinds.slice(1).map(v => `${v}, no clock`)].map(say.dare)); put('puzzle battle', [say.race()]); put('friend request', [say.befriend()]); put('profile', [say.profile()]); assert.equal(Object.keys(say).filter(k => k !== 'marks').length, 13, 'a message was added to src/lib/boast.ts: say it here too');
     return out;
   } finally { await vite.close(); }
 }

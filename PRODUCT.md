@@ -23,7 +23,7 @@ Short daily sessions (the daily climb, a review, a lesson), longer sit-down game
 - Moves can be spoken in any game. This is off by default, uses the browser's own speech recognition, and says plainly that the browser may send the sound to its maker.
 - A notation school teaches newcomers to read moves, and moves are explained in words wherever a move list appears. Beginners are a primary audience.
 - Every feature works without an account, except the friends list, which needs to know who is who. Guests' progress is stored in their own browser.
-- An account is optional (email and password). It adds safe storage and sync across devices, and friends: requests by username, who is online, notifications and direct challenges. A public profile, off by default, opens ratings and games to friends, and lets friends of both players watch a live game. Playing a friend by link never needs one. Prompts appear only where something is worth saving and can always be dismissed.
+- An account is optional (email and password). It adds safe storage and sync across devices, and friends: requests by username, who is online, notifications and direct challenges. A public profile, off by default, opens ratings and games to anybody with the link, and lets friends of both players watch a live game. Playing a friend by link never needs one. Prompts appear only where something is worth saving and can always be dismissed.
 - Static React app on Vercel; accounts and synced progress live in Supabase. The site must keep working when Supabase is unreachable.
 - Friend games connect browsers directly through PeerJS. When their networks do not allow it, the site's Supabase project passes the messages on, for guests as well.
 

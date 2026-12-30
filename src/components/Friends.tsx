@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { answerCall, answerFriend, challenge, first, noted, setShared, useCircle, waiting } from '../lib/friends';
+import { answerCall, answerFriend, challenge, first, noted, playerPath, setShared, useCircle, waiting } from '../lib/friends';
 import type { Asked, Call, Circle, Mate } from '../lib/friends';
 import { invite } from '../lib/name';
 import { shelf } from '../lib/rooms';
@@ -11,14 +11,17 @@ import { play } from '../lib/sound';
 import { track } from '../lib/stats';
 import { get } from '../lib/store';
 import { variantName } from '../lib/variant';
-import { Avatar, Check, Icon, Modal, toast } from './ui';
+import { Avatar, Check, copy, Icon, Modal, toast } from './ui';
+import { ShareButton } from './Share';
+import { profile as boastful } from '../lib/boast';
+import { tag } from '../lib/via';
 import { useAccount } from '../lib/account';
 import { useCall } from './Room';
 export const game = (c: { variant: string; tc: string }) => `${variantName(c.variant)}, ${c.tc === '0+0' ? 'no clock' : c.tc}`;
 /** Runs something that needs the server, once at a time, and says so when it did not work. */
 export function useTry() { const [busy, set] = useState(false), live = useRef(true); useEffect(() => { live.current = true; return () => { live.current = false; }; }, []); return { busy, go: async (f: () => Promise<unknown>) => { set(true); try { await f(); return true; } catch (e) { toast((e as Error).message); return false; } finally { if (live.current) set(false); } } }; }
 /** One person. Whether they are here is said in words as well, never by colour alone. */
-export const MateRow = ({ m, note, children }: { m: Mate; note?: ReactNode; children?: ReactNode }) => <div className="mate"><span className="face"><Avatar name={m.name} />{m.online !== undefined && <i className={m.online ? 'on' : ''} />}</span><span className="grow">{m.shared ? <Link to={`/friends/${m.handle}`}><b>{m.name}</b></Link> : <b>{m.name}</b>} <span className="mute small">@{m.handle}</span><br /><span className={`small ${m.online ? 'ok' : 'mute'}`}>{note ?? (m.online ? 'Online' : 'Offline')}</span></span>{children && <span className="row">{children}</span>}</div>;
+export const MateRow = ({ m, note, children }: { m: Mate; note?: ReactNode; children?: ReactNode }) => <div className="mate"><span className="face"><Avatar name={m.name} />{m.online !== undefined && <i className={m.online ? 'on' : ''} />}</span><span className="grow">{m.shared ? <Link to={playerPath(m.handle)}><b>{m.name}</b></Link> : <b>{m.name}</b>} <span className="mute small">@{m.handle}</span><br /><span className={`small ${m.online ? 'ok' : 'mute'}`}>{note ?? (m.online ? 'Online' : 'Offline')}</span></span>{children && <span className="row">{children}</span>}</div>;
 /** Only the browser that made a game can host it. */
 const mine = (code: string) => !!shelf<Kept>('of-room-').load(code)?.host;
 function useAnswers() {
@@ -60,12 +63,15 @@ export function Herald() {
     {calls.slice(0, 2).map(x => <div key={x.code} role="alert"><p><b>{x.name}</b> challenges you.<br /><span className="mute small">{game(x)}</span></p><span className="row"><button className="btn sm pri grow" onClick={() => a.take(x)}>Play</button><button className="btn sm" disabled={a.busy} onClick={() => a.refuse(x)}>Not now</button><button className="btn sm icon" aria-label="Decide later" title="Decide later" onClick={() => setLater([...later, x.code])}><Icon n="close" /></button></span></div>)}
   </div>}{list && <News c={c} close={() => setList(false)} />}</>;
 }
+/** The link to a public profile, for anybody at all. */
+export function ShareProfile({ handle, look }: { handle: string; look?: boolean }) { const url = location.origin + tag(playerPath(handle), 'profile'); return <div className="row">{look && <Link className="btn" to={playerPath(handle)}>See it</Link>}<button className="btn grow" onClick={() => { track('share_tapped', { surface: 'profile' }); void copy(url, 'Link copied').then(ok => ok && track('share_completed', { surface: 'profile', how: 'copy' })); }}>Copy profile link</button><ShareButton surface="profile" path={playerPath(handle)} text={boastful()} /></div>; }
 /** The one switch for being seen. It lives with the account, not on the device, and starts off. */
 export function Public() {
   const c = useCircle(), t = useTry(), inn = !!useAccount().email, on = !!c.me?.shared; useEffect(() => { if (location.hash === '#public') document.getElementById('public')?.scrollIntoView(); }, [!!c.me]);
-  return <section className="panel stack" id="public"><h2>Public profile</h2>{!inn ? <p className="mute">With an account, you can let friends see your ratings and games, and watch you play. Without one there is nothing for anybody to see.</p> : !c.me ? <p className="mute" role="status">{c.state === 'away' ? 'This cannot be changed just now. Try again in a moment.' : 'One moment…'}</p> : <>
-    <Check on={on} set={v => { if (!t.busy) void t.go(async () => { await setShared(v); track('profile_shared', { on: v }); toast(v ? 'Friends can see your profile now' : 'Your profile is private again'); }); }}>Let my friends see my profile and games</Check>
-    <p className="mute small">{on ? 'Friends see' : 'Friends would see'} your ratings, record, milestones and every game in your history, including imported ones. When you play somebody who has this on as well, friends of you both can watch. Only friends, never anybody else, and never your email, goals or mistakes.{on && <> <Link to={`/friends/${c.me.handle}`}>See what they see</Link></>}</p></>}</section>;
+  return <section className="panel stack" id="public"><h2>Public profile</h2>{!inn ? <p className="mute">With an account, you can have a page with your ratings and games to show anybody. Without one there is nothing for anybody to see.</p> : !c.me ? <p className="mute" role="status">{c.state === 'away' ? 'This cannot be changed just now. Try again in a moment.' : 'One moment…'}</p> : <>
+    <Check on={on} set={v => { if (!t.busy) void t.go(async () => { await setShared(v); track('profile_shared', { on: v }); toast(v ? 'Your profile is public now' : 'Your profile is private again'); }); }}>Let anybody see my profile and games</Check>
+    <p className="mute small">{on ? 'Anybody with your link sees' : 'Anybody with your link would see'} your ratings, record, milestones and every game in your history, including imported ones, with an account or without. Strangers do not see who your friends are or whether you are online. When you play somebody who has this on as well, friends of you both can watch it live. Your email, goals and mistakes are never shown.</p>
+    {on && <ShareProfile handle={c.me.handle} look />}</>}</section>;
 }
 /** Under the link to a new game: the friends it could go to without one. */
 export function Invitees({ code, variant, tc }: { code: string; variant: string; tc: string }) {

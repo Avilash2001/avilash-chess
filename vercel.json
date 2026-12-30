@@ -93,6 +93,17 @@
       "destination": "/api/share?page=review"
     },
     {
+      "source": "/player/:handle",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(facebookexternalhit|Facebot|Twitterbot|Slackbot|Discordbot|WhatsApp|TelegramBot|LinkedInBot|Pinterestbot|redditbot|SkypeUriPreview|Embedly|Iframely|Mastodon|Bluesky|Applebot).*"
+        }
+      ],
+      "destination": "/api/share?page=player"
+    },
+    {
       "source": "/analysis",
       "destination": "/_pages/analysis.html"
     },
@@ -109,7 +120,7 @@
       "destination": "/_pages/battle.html"
     },
     {
-      "source": "/friends/:handle",
+      "source": "/player/:handle",
       "destination": "/_pages/player.html"
     },
     {
