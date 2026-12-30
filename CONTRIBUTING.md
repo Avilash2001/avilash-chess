@@ -43,6 +43,7 @@ Open http://localhost:5173. That is all. There is no database to set up and ther
 
        npm run build           # types, production build, search and preview tags
        npm run check:sync      # account syncing
+       npm run check:friends   # friends and challenges (needs a local Supabase)
        npm run check:daily     # the daily climb
        npm run check:notation  # notation school and the plain-English translator
        npm run check:voice     # spoken moves

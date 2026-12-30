@@ -12,7 +12,7 @@ function Counting() {
     <table className="table"><tbody>
       <tr><td>Pages</td><td className="mute">Which part of the site was opened, on roughly what size of screen, and the name of the site you came from.</td></tr>
       <tr><td>Chess</td><td className="mute">That a game, puzzle, review or import began or ended, how it went, and how long a review took.</td></tr>
-      <tr><td>Sharing</td><td className="mute">Which share buttons are used, and whether an invitation reached the other player.</td></tr>
+      <tr><td>Sharing</td><td className="mute">Which share buttons are used, whether an invitation reached the other player, and that a friend request or a challenge was sent or answered.</td></tr>
       <tr><td>Buttons</td><td className="mute">That an account was made or signed in to, that a support link was followed, and how often “Upgrade to Premium” gets pressed.{sass([' I could not resist that one.'], 0)}</td></tr>
       <tr><td>Trouble</td><td className="mute">When something breaks, what broke. And how many seconds the engine needed to start.</td></tr>
       <tr><td>Regulars</td><td className="mute">Whether this browser has played here before: today, this week, this month or longer ago. Your own saved progress answers that, and only the answer is sent.</td></tr>
@@ -20,6 +20,8 @@ function Counting() {
     <p><b>Never sent:</b> your name, usernames, email, messages, invitation codes, moves, games, or anything else you typed.</p>
     <p className="mute">The counting is done by {COUNTER}. Like every site you visit, it has to see your network address to receive anything, and it is told not to work out where you are from it. {asked() ? 'Your browser asks not to be tracked, so none of this is happening right now.' : 'If your browser asks not to be tracked, through Do Not Track or Global Privacy Control, none of this happens at all.'} The <a href={`${REPO}/blob/main/src/lib/stats.ts`} {...out}>code that does it</a> is short, and open.</p></section>;
 }
+/** What the server lets other players see. Every line here has to stay true to supabase/migrations/*_friends.sql. */
+const Seen = () => <section className="panel stack" id="friends"><h2>What friends can see</h2><p>With an account you have a username, made from your name. You can change it on the Friends page. Anybody signed in who types it exactly can send you a request, and there is no list to browse.</p><p>Friends see your name, your username and whether you have the site open. For that, the server keeps the time you were last here. It only ever tells them online or offline, never when. A declined request looks the same as one you have not answered.</p><p><b>Never shown to anybody:</b> your email. Without an account, none of this exists.</p></section>;
 const A = ({ to, children }: { to: string; children: ReactNode }) => <a href={to} {...out}>{children}</a>;
 /** The engine's licence asks for directions to its source next to the engine itself, so they are here and not only in the repository. */
 function MadeOf() {
@@ -39,5 +41,5 @@ function MadeOf() {
 }
 export default function FinePrint() {
   useEffect(() => { const id = location.hash.slice(1); if (id) document.getElementById(id)?.scrollIntoView(); }, []);
-  return <div className="page" style={{ maxWidth: 820 }}><div className="head"><div><h1>The fine print</h1><p>{sass(['Such as it is. Other sites hide theirs. This is all of mine.'], 0, 'What this site counts, and what it is made of.')}</p></div></div><section className="panel stack" id="not-them"><h2>Who this is not</h2><p>This is an independent project. It is not affiliated with, endorsed by or paid for by Chess.com or Lichess. Their names belong to them, and are used here to say whose games you can bring along and whose prices I am complaining about.</p><p>It is not somebody new, either. This site was called Kingside until December 2026, and nothing you saved here has moved.</p></section><Counting /><MadeOf /></div>;
+  return <div className="page" style={{ maxWidth: 820 }}><div className="head"><div><h1>The fine print</h1><p>{sass(['Such as it is. Other sites hide theirs. This is all of mine.'], 0, 'What this site counts, and what it is made of.')}</p></div></div><section className="panel stack" id="not-them"><h2>Who this is not</h2><p>This is an independent project. It is not affiliated with, endorsed by or paid for by Chess.com or Lichess. Their names belong to them, and are used here to say whose games you can bring along and whose prices I am complaining about.</p><p>It is not somebody new, either. This site was called Kingside until December 2026, and nothing you saved here has moved.</p></section><Counting /><Seen /><MadeOf /></div>;
 }

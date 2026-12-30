@@ -13,11 +13,15 @@ const AUTH = 'kingside-auth', META = 'kingside-sync';
 export interface Account { email: string | null; status: 'guest' | 'starting' | 'saving' | 'saved' | 'waiting'; note: string; /** Set when a nameless account was just given a name without the player watching. */ named: string }
 let acc: Account = { email: null, status: kept.getItem(AUTH) ? 'starting' : 'guest', note: '', named: '' }; const subs = new Set<() => void>();
 const set = (p: Partial<Account>) => { acc = { ...acc, ...p }; subs.forEach(f => f()); };
-export const useAccount = () => useSyncExternalStore(cb => { subs.add(cb); return () => { subs.delete(cb); }; }, () => acc);
+export const watchAccount = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
+export const useAccount = () => useSyncExternalStore(watchAccount, () => acc);
 
 let made: Promise<SupabaseClient> | null = null;
-const client = () => (made ??= import('@supabase/supabase-js').then(m => m.createClient(URL, KEY, { auth: { storageKey: AUTH, detectSessionInUrl: false } })).catch(e => { made = null; throw e; }));
+/** For src/lib/friends.ts, and only once somebody has signed in. */
+export const client = () => (made ??= import('@supabase/supabase-js').then(m => m.createClient(URL, KEY, { auth: { storageKey: AUTH, detectSessionInUrl: false } })).catch(e => { made = null; throw e; }));
 let meta: Meta | null = (() => { try { return JSON.parse(kept.getItem(META) || 'null'); } catch { return null; } })();
+/** Whose account this is, once it has been joined. */
+export const whose = () => (acc.email && meta ? meta.uid : '');
 const saveMeta = () => { if (meta) kept.setItem(META, JSON.stringify(meta)); else kept.removeItem(META); };
 
 const remote = (c: SupabaseClient, uid: string): Remote => {
@@ -81,8 +85,10 @@ export async function enter(kind: 'in' | 'up', email: string, password: string) 
 /** Leaves nothing personal on the device. Returns false, and changes nothing, when unsaved progress would be lost. */
 export async function leave(force = false): Promise<boolean> {
   if (!(await sync()) && !force) return false;
-  const c = await reach(); clearTimeout(timer); meta = null; saveMeta(); await c.auth.signOut({ scope: 'local' }); await clearLocal(); set({ email: null, status: 'guest', note: '' }); return true;
+  const c = await reach(); await Promise.race([c.rpc('bye'), new Promise(ok => setTimeout(ok, 1500))]); clearTimeout(timer); meta = null; saveMeta(); await c.auth.signOut({ scope: 'local' }); await clearLocal(); set({ email: null, status: 'guest', note: '' }); return true;
 }
+/** Told to the server as a page closes, when there is no time left to wait for an answer. */
+export const parting = (token: string) => { try { void fetch(`${URL}/rest/v1/rpc/bye`, { method: 'POST', keepalive: true, headers: { apikey: KEY, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: '{}' }).catch(() => {}); } catch { /* friends find out two minutes later */ } };
 export async function changePassword(password: string) { const { error } = await (await reach()).auth.updateUser({ password }); if (error) throw plain(error); }
 /** The account and everything in it is erased. This device keeps its own copy, as a guest. */
 export async function deleteAccount() { const c = await reach(), { error } = await c.rpc('delete_account'); if (error) throw plain({ ...error, status: 500 }); clearTimeout(timer); meta = null; saveMeta(); await c.auth.signOut({ scope: 'local' }); set({ email: null, status: 'guest', note: '' }); }

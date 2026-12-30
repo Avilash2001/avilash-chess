@@ -13,7 +13,7 @@ This site was called Kingside until December 2026.
 - **Play**: 17 bots from 250 to 3200 (one of them is a houseplant), any custom strength, clocks, premoves, takebacks, hints, draw offers, ratings per time control
 - **Voice moves**: press the microphone in any game and say "knight to f3". Off until you turn it on
 - **Coach**: a full game with a comment on every move, blunder warnings and hints, optionally read aloud
-- **Friends**: send a link and play, with clocks, chat, takebacks, draw offers and rematches
+- **Friends**: send a link and play, with clocks, chat, takebacks, draw offers and rematches. With an account you can also add friends by username, see who is online and challenge them on the site
 - **Variants**: Chess960, Crazyhouse, Three-check, King of the Hill, Atomic, Antichess, Horde, Fog of War (bot, friend or same device)
 - **Puzzles**: 36,889 rated puzzles, 40+ themes, a daily climb of five that is the same for everybody, Rush, Battle by link, last piece standing, and a deck made from your own mistakes
 - **Notation school**: ten hands-on chapters that teach how to read moves like Nxe5+, a decoder, a cheat sheet and endless practice. Moves are also explained in words under every move list
@@ -47,6 +47,7 @@ The Vercel project is connected to this repository, so every push to `main` goes
 - Every link the site shares ends in `via=` and the button it came from (`src/lib/via.ts`), because chat apps do not say where a visitor came from. Links you post yourself can carry one too, such as `?via=reddit`.
 - Guests' progress is stored in the browser (localStorage and IndexedDB), and nothing contacts the account server until someone signs in. The site has been renamed twice, and storage keys, the games database, the tab lock and the rooms friends meet in still carry its older names: `open-file` (also `openfile-` and `of-`), then `kingside-`. Please do not tidy them. Whatever is saved under a key is only found under that key, so a new one loses somebody's rating, signs them out or keeps two friends apart. Backups marked with either older name can still be restored.
 - Accounts live in Supabase. `supabase/migrations` holds the whole schema, `src/lib/sync.ts` the syncing rules. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_KEY` to use another project; the key is the publishable one and is meant to be public.
+- Friends, who is online and challenges are in `supabase/migrations/20261230000000_friends.sql`. Players cannot read those tables: they call functions that decide what may be seen, and `src/lib/friends.ts` is the only place that calls them. A page says "I am here" every 50 seconds, and a private Realtime channel tells it when to look again. A challenge carries the same code as the link to the game, so either way in opens the same board. Apply the migration before deploying; until then the Friends page says that friends cannot be reached, and everything else works.
 - "Confirm email" is off in Supabase, so sign-up is instant. Resetting a forgotten password by email needs an SMTP service connected first.
 - Free Supabase projects pause after about a week of low activity. The site keeps working and says it is waiting to save; restore the project from the Supabase dashboard.
 - Friend games connect the two browsers directly through [PeerJS](https://peerjs.com). Its free public broker makes the introduction, so there is no server to run, and its free relay helps when two networks will not talk. Neither comes with any promise. To use your own, set `VITE_PEER_HOST` (and, when they differ from the usual, `VITE_PEER_PORT`, `VITE_PEER_PATH`, `VITE_PEER_KEY` and `VITE_PEER_SECURE=false`) and `VITE_ICE_SERVERS`, a JSON list such as `[{"urls":"stun:stun.example.com:3478"},{"urls":"turn:turn.example.com:3478","username":"u","credential":"p"}]`. These are read when the site is built and can be seen by visitors. Everybody playing has to be on the same broker. A few strict company or mobile networks still block this kind of connection, and the page says so when it happens. Moves are checked by both browsers, but nothing stops a friend from using an engine.
@@ -62,6 +63,7 @@ A shared review (`/review/shared?g=…`) carries the whole game in its address, 
 ## Checks
 
     npm run check:sync      # account syncing between two devices and a bad connection
+    npm run check:friends   # who may see what, and who may challenge whom (needs a local Supabase, see the top of the script)
     npm run check:daily     # the daily climb: same puzzles for everybody, results that merge, nothing given away
     npm run check:notation  # every move in the notation school, and the plain-English translator
     npm run check:voice     # spoken moves, including real mishearings

@@ -1,6 +1,6 @@
 // Every link the site hands out says which button it came from: ?via=daily. Chat apps never say where a visitor came from, so this is the only way to see whether sharing works.
 /** The parts of the site that make links. api/share.js and scripts/check-share.mjs know this list too. */
-export const SURFACES = ['friend', 'nudge', 'battle', 'puzzle', 'position', 'bot', 'review', 'rush', 'daily', 'battle-result', 'friend-result'] as const;
+export const SURFACES = ['friend', 'nudge', 'battle', 'puzzle', 'position', 'bot', 'review', 'rush', 'daily', 'battle-result', 'friend-result', 'add-friend'] as const;
 export type Surface = (typeof SURFACES)[number];
 /** Places where links are posted by hand, for whoever runs the site. */
 const PLACES = ['reddit', 'hn', 'lichess', 'youtube', 'shorts', 'tiktok', 'instagram', 'x', 'bluesky', 'mastodon', 'threads', 'facebook', 'whatsapp', 'telegram', 'discord', 'producthunt', 'github', 'devto', 'newsletter', 'press', 'qr'];
